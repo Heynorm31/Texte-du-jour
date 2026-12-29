@@ -21,6 +21,9 @@
       --sms-bg: #eef5fc;
       --sms-border: #bdd8f2;
       --sms-text: #1c5387;
+      --warn-bg: #fdf2f2;
+      --warn-border: #f0c2c2;
+      --warn-text: #8f2424;
       --text: #1f2423;
       --muted: #626966;
       --radius: 16px;
@@ -180,11 +183,7 @@
 
     .add-person-row { display: flex; gap: 8px; }
 
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
 
     .field-label {
       display: block;
@@ -319,6 +318,12 @@
       border-color: #b7d7ca;
     }
 
+    .foyer-badge.err {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
     .sms-desc { font-size: 0.88rem; color: var(--muted); margin: 0 0 12px; }
 
     .sms-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -355,9 +360,9 @@
     .danger-btn {
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid #f0c2c2;
-      background: #fdf2f2;
-      color: #8f2424;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
       font-family: inherit;
       font-size: 0.88rem;
       font-weight: 600;
@@ -374,7 +379,12 @@
     }
 
     .join-banner.show { display: block; }
+    .join-banner.confirm {
+      background: var(--primary-light);
+      border-color: #b7d7ca;
+    }
     .join-title { font-weight: 700; color: var(--sms-text); margin: 0 0 4px; font-size: 0.98rem; }
+    .join-banner.confirm .join-title { color: var(--primary); }
     .join-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--text); }
 
     .import-row {
@@ -425,9 +435,9 @@
       border-radius: 10px;
       font-size: 0.85rem;
       display: none;
-      background: #fdf2f2;
-      border: 1px solid #f0c2c2;
-      color: #8f2424;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
     }
     .msg-box.show { display: block; }
     .msg-box.ok {
@@ -459,14 +469,12 @@
       text-transform: uppercase;
     }
 
-    .info-pill strong {
-      color: var(--text);
-      font-size: 0.95rem;
-    }
+    .info-pill strong { color: var(--text); font-size: 0.95rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- BANNIÈRE CONFIRMATION D'ARRIVÉE (ADMIN) / INVITATION (MEMBRE) -->
     <div class="join-banner" id="joinBanner">
       <p class="join-title" id="joinTitle">Invitation familiale reçue</p>
       <p class="join-sub" id="joinSub">Cet appareil est relié au groupe familial.</p>
@@ -504,7 +512,10 @@
       <div class="card">
         <div class="text-header">
           <h2 class="section-title" id="familySummariesTitle">Résumés de la famille</h2>
-          <span class="foyer-badge" id="syncStatusBadge">Local seulement</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="foyer-badge" id="syncStatusBadge">Local seulement</span>
+            <button type="button" class="secondary-btn" style="padding:5px 10px; font-size:0.78rem;" onclick="window.pullFromCloud(true)">Actualiser</button>
+          </div>
         </div>
 
         <div class="people-row" id="mainPeopleRow"></div>
@@ -531,7 +542,6 @@
     <div id="viewSettings" style="display:none;">
       <div class="msg-box" id="msgBox" style="margin-bottom:14px;"></div>
 
-      <!-- ÉTAT ACTUEL DU GROUPE FAMILIAL -->
       <div class="card" id="activeFamilyCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Groupe familial actif</h2>
@@ -556,19 +566,16 @@
           </div>
         </div>
         <div class="sms-actions">
-          <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser le groupe</button>
+          <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Actualiser maintenant</button>
+          <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser</button>
         </div>
       </div>
 
-      <!-- OPTION A : CRÉER UN COMPTE ADMINISTRATEUR -->
       <div class="card" id="createAdminCard">
         <div class="text-header">
           <h2 class="section-title">Créer un compte administrateur</h2>
           <span class="foyer-badge">Nouveau groupe</span>
         </div>
-        <p class="sms-desc">
-          Créez votre groupe familial et protégez les résumés partagés par un code de chiffrement.
-        </p>
         <div class="form-stack">
           <div>
             <label class="field-label" for="createAdminName">Votre nom</label>
@@ -588,15 +595,11 @@
         </div>
       </div>
 
-      <!-- OPTION B : JOINDRE UNE FAMILLE EXISTANTE -->
       <div class="card" id="joinFamilyCard">
         <div class="text-header">
           <h2 class="section-title">Joindre une famille déjà existante</h2>
           <span class="foyer-badge">Membre</span>
         </div>
-        <p class="sms-desc">
-          Ajoutez votre nom, collez le lien reçu et publiez optionnellement votre premier commentaire pour tous les membres.
-        </p>
         <div class="form-stack">
           <div>
             <label class="field-label" for="joinMemberName">Votre nom</label>
@@ -611,42 +614,36 @@
             <input type="text" id="joinFirstComment" class="field-input" placeholder="Écris ton résumé ou commentaire du jour..." maxlength="180" />
           </div>
           <div>
-            <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre et publier</button>
+            <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre et confirmer</button>
           </div>
         </div>
       </div>
 
-      <!-- CONNEXION ADMIN SI DÉJÀ CRÉÉ -->
       <div class="card" id="adminAuthCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Accès administrateur</h2>
           <span class="foyer-badge" id="adminStatusBadge">Verrouillé</span>
         </div>
         <div id="adminLoggedOutBox">
-          <p class="sms-desc">
-            Entrez le code de chiffrement administrateur pour gérer la base Firebase et les invitations.
-          </p>
           <div class="add-person-row">
             <input type="password" id="adminPinInput" class="field-input" placeholder="Code de chiffrement..." maxlength="40" />
             <button type="button" class="save-btn" onclick="window.loginAdmin()">Déverrouiller</button>
           </div>
         </div>
         <div id="adminLoggedInBox" style="display:none;">
-          <p class="sms-desc">Session administrateur active sur cet appareil.</p>
           <div class="sms-actions">
             <button type="button" class="secondary-btn" onclick="window.logoutAdmin()">Verrouiller</button>
           </div>
         </div>
       </div>
 
-      <!-- SYNCHRONISATION FIREBASE -->
       <div class="card" id="firebaseCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Synchronisation familiale (Firebase)</h2>
           <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
         </div>
         <p class="sms-desc">
-          Collez l'URL de votre base Firebase Realtime Database (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>) pour synchroniser les résumés chiffrés sur tous les appareils du groupe.
+          Collez l'URL de votre base Firebase Realtime Database (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>).
         </p>
         <div id="syncLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
           Déverrouillez l'accès administrateur ci-dessus pour modifier l'URL Firebase.
@@ -655,20 +652,16 @@
           <input type="url" id="firebaseUrlInput" class="field-input" placeholder="https://...-default-rtdb.firebaseio.com" />
           <div class="sms-actions">
             <button type="button" class="save-btn" onclick="window.saveFirebaseUrl()">Activer la synchro</button>
-            <button type="button" class="secondary-btn" onclick="window.pullFromCloud()">Actualiser maintenant</button>
+            <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Tester / Actualiser</button>
           </div>
         </div>
       </div>
 
-      <!-- INVITATION PAR SMS -->
       <div class="card" id="inviteCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Inviter un membre de la famille</h2>
           <span class="foyer-badge" id="inviteFoyerLabel">Foyer : —</span>
         </div>
-        <p class="sms-desc">
-          Le lien d'invitation contient le groupe familial, la base de synchronisation et la clé de chiffrement.
-        </p>
         <div id="inviteLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
           Déverrouillez l'accès administrateur ci-dessus pour envoyer ou copier le lien d'invitation.
         </div>
@@ -678,7 +671,6 @@
         </div>
       </div>
 
-      <!-- MEMBRES DU FOYER -->
       <div class="card">
         <div class="text-header">
           <h2 class="section-title">Membres du groupe</h2>
@@ -687,7 +679,6 @@
         <div class="people-row" id="settingsPeopleRow"></div>
       </div>
 
-      <!-- IMPORT EPUB -->
       <div class="card">
         <div class="import-row">
           <label class="file-label">
@@ -723,6 +714,7 @@
     const STORAGE_KEY_CRYPTO_CODE = "tdj_crypto_code_v1";
     const STORAGE_KEY_ACCOUNT_ROLE = "tdj_account_role_v1";
     const STORAGE_KEY_FB_URL = "tdj_firebase_db_url_v1";
+    const STORAGE_KEY_SEEN_JOINS = "tdj_seen_joins_v1";
 
     let currentDate = new Date();
     let fontSize = Number(localStorage.getItem(STORAGE_KEY_FONT)) || 17;
@@ -735,8 +727,11 @@
     let cryptoCode = "";
     let accountRole = "";
     let firebaseUrl = "";
+    let seenJoins = {};
+    let pendingConfirmations = [];
     let isAdminLoggedIn = false;
     let cloudTimer = null;
+    let lastSyncError = "";
 
     function generateFoyerCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -760,15 +755,11 @@
       }
     }
 
-    // --- CHIFFREMENT AES-GCM (Web Crypto API) ---
+    // --- CHIFFREMENT AES-GCM ---
     async function deriveAesKey(passphrase, saltStr) {
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(passphrase),
-        { name: "PBKDF2" },
-        false,
-        ["deriveKey"]
+        "raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
       );
       return crypto.subtle.deriveKey(
         {
@@ -788,8 +779,7 @@
       if (!cryptoCode || !window.crypto || !window.crypto.subtle) return plainText;
       const key = await deriveAesKey(cryptoCode, foyerCode);
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(plainText);
-      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plainText));
       const combined = new Uint8Array(iv.length + cipherBuf.byteLength);
       combined.set(iv, 0);
       combined.set(new Uint8Array(cipherBuf), iv.length);
@@ -800,7 +790,7 @@
 
     async function decryptText(storedText) {
       if (typeof storedText !== "string" || !storedText.startsWith("ENC:")) return storedText;
-      if (!cryptoCode || !window.crypto || !window.crypto.subtle) return "🔒 Message chiffré";
+      if (!cryptoCode || !window.crypto || !window.crypto.subtle) return "🔒 Code de chiffrement manquant";
       try {
         const bin = atob(storedText.slice(4));
         const combined = new Uint8Array(bin.length);
@@ -811,36 +801,31 @@
         const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
         return new TextDecoder().decode(plainBuf);
       } catch (e) {
-        return "🔒 Code de chiffrement invalide";
+        return "🔒 Code de chiffrement différent";
       }
     }
 
-    // --- ANALYSE D'UN LIEN D'INVITATION ---
     function parseInvitationLink(rawUrlOrSearch) {
-      let queryString = "";
       const raw = String(rawUrlOrSearch || "").trim();
       if (!raw) return null;
-
+      let queryString = "";
       if (raw.startsWith("?")) {
         queryString = raw;
       } else {
         try {
-          const parsedUrl = new URL(raw);
-          queryString = parsedUrl.search;
+          queryString = new URL(raw).search;
         } catch (e) {
-          const qIndex = raw.indexOf("?");
-          if (qIndex !== -1) queryString = raw.slice(qIndex);
+          const idx = raw.indexOf("?");
+          if (idx !== -1) queryString = raw.slice(idx);
           else return null;
         }
       }
-
       const params = new URLSearchParams(queryString);
       const invitedFoyer = (params.get("foyer") || "").trim().toUpperCase();
       const invitedGroup = (params.get("groupe") || "").trim();
       const invitedCode = (params.get("code") || "").trim();
       const invitedPeople = (params.get("membres") || "").trim();
       const invitedDb = normalizeDbUrl(params.get("db") || "");
-
       if (!invitedFoyer && !invitedDb) return null;
       return {
         foyer: invitedFoyer,
@@ -853,35 +838,14 @@
 
     function applyInvitationData(invite, memberName = "") {
       if (!invite) return false;
-
-      if (invite.foyer) {
-        foyerCode = invite.foyer;
-        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
-      } else if (!foyerCode) {
-        foyerCode = generateFoyerCode();
-        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
-      }
-
-      if (invite.groupe) {
-        familyName = invite.groupe;
-        localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
-      }
-
-      if (invite.code) {
-        cryptoCode = invite.code;
-        localStorage.setItem(STORAGE_KEY_CRYPTO_CODE, cryptoCode);
-      }
-
-      if (invite.db) {
-        firebaseUrl = invite.db;
-        localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
-      }
+      if (invite.foyer) { foyerCode = invite.foyer; localStorage.setItem(STORAGE_KEY_FOYER, foyerCode); }
+      if (invite.groupe) { familyName = invite.groupe; localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName); }
+      if (invite.code) { cryptoCode = invite.code; localStorage.setItem(STORAGE_KEY_CRYPTO_CODE, cryptoCode); }
+      if (invite.db) { firebaseUrl = invite.db; localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl); }
 
       if (invite.membres.length > 0) {
         const cleaned = people.filter(p => p !== "Moi");
-        invite.membres.forEach(name => {
-          if (!cleaned.includes(name)) cleaned.push(name);
-        });
+        invite.membres.forEach(name => { if (!cleaned.includes(name)) cleaned.push(name); });
         if (cleaned.length > 0) people = cleaned;
       }
 
@@ -904,15 +868,11 @@
       try {
         const invite = parseInvitationLink(window.location.search);
         if (!invite) return;
-
         applyInvitationData(invite);
-
-        const groupLabel = familyName ? `${familyName} (${foyerCode})` : foyerCode;
-        document.getElementById("joinTitle").textContent = `Invitation reçue — ${groupLabel}`;
-        document.getElementById("joinSub").textContent =
-          "Cet appareil est relié au groupe familial. Sélectionnez ou ajoutez votre nom dans Paramètres.";
-        document.getElementById("joinBanner").classList.add("show");
-
+        const label = familyName ? `${familyName} (${foyerCode})` : foyerCode;
+        document.getElementById("joinBanner").className = "join-banner show";
+        document.getElementById("joinTitle").textContent = `Invitation reçue — ${label}`;
+        document.getElementById("joinSub").textContent = "Ouvrez Paramètres pour saisir votre nom et confirmer votre arrivée.";
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
         }
@@ -920,21 +880,12 @@
     }
 
     function loadSavedData() {
+      try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY_EPUB) || "{}"); } catch (e) { entries = {}; }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_EPUB);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") entries = parsed;
-        }
-      } catch (e) { entries = {}; }
-
-      try {
-        const rawPeople = localStorage.getItem(STORAGE_KEY_PEOPLE);
-        if (rawPeople) {
-          const parsedPeople = JSON.parse(rawPeople);
-          if (Array.isArray(parsedPeople) && parsedPeople.length > 0) people = parsedPeople;
-        }
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEY_PEOPLE) || "null");
+        if (Array.isArray(p) && p.length > 0) people = p;
       } catch (e) {}
+      try { seenJoins = JSON.parse(localStorage.getItem(STORAGE_KEY_SEEN_JOINS) || "{}"); } catch (e) { seenJoins = {}; }
 
       foyerCode = localStorage.getItem(STORAGE_KEY_FOYER) || "";
       familyName = localStorage.getItem(STORAGE_KEY_FAMILY_NAME) || "";
@@ -944,21 +895,11 @@
 
       checkUrlInvitation();
 
-      if (!foyerCode) {
-        foyerCode = generateFoyerCode();
-        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
-      }
-
+      if (!foyerCode) { foyerCode = generateFoyerCode(); localStorage.setItem(STORAGE_KEY_FOYER, foyerCode); }
       const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
       activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
 
-      try {
-        const rawSum = localStorage.getItem(STORAGE_KEY_SUMMARIES);
-        if (rawSum) {
-          const parsedSum = JSON.parse(rawSum);
-          if (parsedSum && typeof parsedSum === "object") summaries = parsedSum;
-        }
-      } catch (e) { summaries = {}; }
+      try { summaries = JSON.parse(localStorage.getItem(STORAGE_KEY_SUMMARIES) || "{}"); } catch (e) { summaries = {}; }
     }
 
     function savePeopleLocal() {
@@ -968,7 +909,80 @@
       } catch (e) {}
     }
 
-    // --- CRÉATION ADMIN & ADHÉSION MEMBRE ---
+    function cloudEndpoint(path) {
+      return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}/${path}.json`;
+    }
+
+    async function fbPut(path, data) {
+      const res = await fetch(cloudEndpoint(path), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function fbGet(path) {
+      const res = await fetch(cloudEndpoint(path));
+      if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function fbDelete(path) {
+      const res = await fetch(cloudEndpoint(path), { method: "DELETE" });
+      if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+    }
+
+    async function syncMemberToCloud(memberName) {
+      if (!firebaseUrl || !memberName) return false;
+      try {
+        await fbPut(`members/${encodeURIComponent(memberName)}`, { name: memberName, joinedAt: Date.now() });
+        lastSyncError = "";
+        return true;
+      } catch (e) {
+        lastSyncError = e.message;
+        return false;
+      }
+    }
+
+    async function sendJoinConfirmationToCloud(memberName) {
+      if (!firebaseUrl || !memberName) return false;
+      try {
+        const id = `${Date.now()}_${encodeURIComponent(memberName)}`;
+        await fbPut(`joinConfirmations/${id}`, {
+          name: memberName,
+          familyName: familyName || foyerCode,
+          confirmedAt: new Date().toISOString()
+        });
+        lastSyncError = "";
+        return true;
+      } catch (e) {
+        lastSyncError = e.message;
+        return false;
+      }
+    }
+
+    async function syncDaySummaryToCloud(dateKey, personName, recordOrNull) {
+      if (!firebaseUrl) return false;
+      try {
+        const path = `summaries/${dateKey}/${encodeURIComponent(personName)}`;
+        if (!recordOrNull) {
+          await fbDelete(path);
+        } else {
+          await fbPut(path, {
+            text: await encryptText(recordOrNull.text),
+            time: recordOrNull.time
+          });
+        }
+        lastSyncError = "";
+        return true;
+      } catch (e) {
+        lastSyncError = e.message;
+        return false;
+      }
+    }
+
     window.createAdminAccount = async function() {
       showMessage("");
       const name = document.getElementById("createAdminName").value.trim();
@@ -984,7 +998,6 @@
       cryptoCode = code;
       accountRole = "admin";
       isAdminLoggedIn = true;
-
       people = [name];
       activePerson = name;
 
@@ -999,19 +1012,13 @@
       document.getElementById("createCryptoCode").value = "";
 
       if (firebaseUrl) {
+        await fbPut("familyName", familyName).catch(() => {});
         await syncMemberToCloud(name);
-        if (familyName) {
-          await fetch(cloudEndpoint("familyName"), {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(familyName)
-          });
-        }
         startCloudPolling();
       }
 
       render();
-      showMessage(`Groupe « ${familyName} » créé avec succès. Vous êtes connecté en tant qu'administrateur.`, true);
+      showMessage(`Groupe « ${familyName} » créé. Ajoutez l'URL Firebase dans la section Synchronisation pour activer l'échange entre appareils.`, true);
     };
 
     window.joinExistingFamily = async function() {
@@ -1024,7 +1031,7 @@
       if (!rawLink) { showMessage("Veuillez coller le lien d'invitation reçu."); return; }
 
       const invite = parseInvitationLink(rawLink);
-      if (!invite) { showMessage("Le lien collé n'est pas un lien d'invitation familiale valide."); return; }
+      if (!invite) { showMessage("Lien d'invitation invalide."); return; }
 
       applyInvitationData(invite, memberName);
 
@@ -1032,8 +1039,12 @@
       document.getElementById("joinInviteLinkInput").value = "";
       document.getElementById("joinFirstComment").value = "";
 
+      let cloudOk = false;
       if (firebaseUrl) {
-        await syncMemberToCloud(memberName);
+        const mOk = await syncMemberToCloud(memberName);
+        const cOk = await sendJoinConfirmationToCloud(memberName);
+        cloudOk = mOk && cOk;
+
         if (firstComment) {
           const dateKey = localKey(currentDate);
           const now = new Date();
@@ -1046,168 +1057,121 @@
           try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
           await syncDaySummaryToCloud(dateKey, memberName, record);
         }
-        await window.pullFromCloud();
+        await window.pullFromCloud(true);
         startCloudPolling();
       }
 
       render();
-      const label = familyName || foyerCode;
-      showMessage(
-        firstComment
-          ? `Bienvenue ${memberName} ! Vous avez rejoint « ${label} » et votre commentaire a été synchronisé.`
-          : `Bienvenue ${memberName} ! Vous avez rejoint le groupe « ${label} ».`,
-        true
-      );
+      if (!firebaseUrl) {
+        showMessage("Groupe configuré en local, mais le lien ne contenait pas d'URL Firebase (?db=...).", false);
+      } else if (!cloudOk) {
+        showMessage(`Erreur lors de l'envoi vers Firebase (${lastSyncError || "vérifiez les règles de la base"}).`, false);
+      } else {
+        showMessage(`Bienvenue ${memberName} ! Confirmation envoyée à l'administrateur.`, true);
+      }
     };
 
     window.leaveOrResetFamily = function() {
-      if (!window.confirm("Voulez-vous quitter ce groupe familial sur cet appareil ?")) return;
+      if (!window.confirm("Quitter ce groupe familial sur cet appareil ?")) return;
       accountRole = "";
       familyName = "";
       cryptoCode = "";
       isAdminLoggedIn = false;
       foyerCode = generateFoyerCode();
-
       localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
       localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
       localStorage.removeItem(STORAGE_KEY_CRYPTO_CODE);
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
-
       clearInterval(cloudTimer);
       render();
-      showMessage("Configuration du groupe réinitialisée sur cet appareil.", true);
+      showMessage("Groupe réinitialisé.", true);
     };
 
-    // --- SYNCHRONISATION CLOUD (PAR CLÉ MEMBRE POUR ÉVITER L'ÉCRASEMENT) ---
-    function cloudEndpoint(path) {
-      return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}/${path}.json`;
-    }
-
-    async function syncMemberToCloud(memberName) {
-      if (!firebaseUrl || !memberName) return;
-      try {
-        await fetch(cloudEndpoint(`members/${encodeURIComponent(memberName)}`), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: memberName, joinedAt: Date.now() })
-        });
-      } catch (e) {}
-    }
-
-    async function removeMemberFromCloud(memberName) {
-      if (!firebaseUrl || !memberName) return;
-      try {
-        await fetch(cloudEndpoint(`members/${encodeURIComponent(memberName)}`), {
-          method: "DELETE"
-        });
-      } catch (e) {}
-    }
-
-    async function syncDaySummaryToCloud(dateKey, personName, recordOrNull) {
-      if (!firebaseUrl) return;
-      try {
-        const url = cloudEndpoint(`summaries/${dateKey}/${encodeURIComponent(personName)}`);
-        if (!recordOrNull) {
-          await fetch(url, { method: "DELETE" });
-        } else {
-          const encryptedPayload = {
-            text: await encryptText(recordOrNull.text),
-            time: recordOrNull.time
-          };
-          await fetch(url, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(encryptedPayload)
-          });
-        }
-      } catch (e) {}
-    }
-
-    window.pullFromCloud = async function() {
+    window.pullFromCloud = async function(showFeedback = false) {
       const badge = document.getElementById("syncStatusBadge");
       if (!firebaseUrl) {
         badge.textContent = "Local seulement";
-        badge.classList.remove("live");
+        badge.className = "foyer-badge";
         return;
       }
 
       try {
-        const [mRes, sRes, nRes] = await Promise.all([
-          fetch(cloudEndpoint("members")),
-          fetch(cloudEndpoint("summaries")),
-          fetch(cloudEndpoint("familyName"))
+        const [cloudMembers, cloudSummaries, cloudFamilyName, cloudConfirmations] = await Promise.all([
+          fbGet("members").catch(() => null),
+          fbGet("summaries").catch(() => null),
+          fbGet("familyName").catch(() => null),
+          fbGet("joinConfirmations").catch(() => null)
         ]);
-        const cloudMembers = mRes.ok ? await mRes.json() : null;
-        const cloudSummaries = sRes.ok ? await sRes.json() : null;
-        const cloudFamilyName = nRes.ok ? await nRes.json() : null;
+
+        if (lastSyncError) throw new Error(lastSyncError);
 
         if (typeof cloudFamilyName === "string" && cloudFamilyName.trim() && cloudFamilyName !== familyName) {
           familyName = cloudFamilyName.trim();
           localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
         }
 
-        await applyCloudPayload(cloudMembers, cloudSummaries);
+        // Confirmations d'arrivée pour l'administrateur
+        pendingConfirmations = [];
+        if (cloudConfirmations && typeof cloudConfirmations === "object") {
+          for (const [key, val] of Object.entries(cloudConfirmations)) {
+            if (!val || !val.name) continue;
+            if (!people.includes(val.name)) people.push(val.name);
+            if (!seenJoins[key]) {
+              pendingConfirmations.push({ id: key, name: val.name, at: val.confirmedAt || "" });
+            }
+          }
+        }
+
+        let changed = false;
+        if (Array.isArray(cloudMembers)) {
+          cloudMembers.forEach(n => { if (n && !people.includes(n)) { people.push(n); changed = true; } });
+        } else if (cloudMembers && typeof cloudMembers === "object") {
+          for (const [key, val] of Object.entries(cloudMembers)) {
+            const memberName = (val && val.name) ? String(val.name).trim() : String(key).trim();
+            if (memberName && !people.includes(memberName)) { people.push(memberName); changed = true; }
+          }
+        }
+
+        if (cloudSummaries && typeof cloudSummaries === "object") {
+          for (const [dateKey, dayMap] of Object.entries(cloudSummaries)) {
+            if (!dayMap || typeof dayMap !== "object") continue;
+            if (!summaries[dateKey]) summaries[dateKey] = {};
+            for (const [person, rec] of Object.entries(dayMap)) {
+              if (!rec || typeof rec !== "object") continue;
+              if (!people.includes(person)) { people.push(person); changed = true; }
+              const decryptedText = await decryptText(rec.text);
+              const prev = summaries[dateKey][person];
+              if (!prev || prev.text !== decryptedText || prev.time !== rec.time) {
+                summaries[dateKey][person] = { text: decryptedText, time: rec.time || "" };
+                changed = true;
+              }
+            }
+          }
+        }
+
+        if (changed) {
+          savePeopleLocal();
+          try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
+        }
+
         badge.textContent = `Synchro ${familyName || foyerCode}`;
-        badge.classList.add("live");
+        badge.className = "foyer-badge live";
+        render();
+        if (showFeedback) showMessage("Synchronisation à jour.", true);
       } catch (e) {
-        badge.textContent = "Hors ligne";
-        badge.classList.remove("live");
+        badge.textContent = "Erreur synchro";
+        badge.className = "foyer-badge err";
+        if (showFeedback) showMessage(`Erreur Firebase : ${e.message || "vérifiez l'URL et les règles"}.`, false);
       }
     };
-
-    async function applyCloudPayload(cloudMembers, cloudSummaries) {
-      let changed = false;
-
-      if (Array.isArray(cloudMembers)) {
-        cloudMembers.forEach(name => {
-          if (typeof name === "string" && name.trim() && !people.includes(name.trim())) {
-            people.push(name.trim());
-            changed = true;
-          }
-        });
-      } else if (cloudMembers && typeof cloudMembers === "object") {
-        for (const [key, val] of Object.entries(cloudMembers)) {
-          const memberName = (val && typeof val === "object" && val.name) ? String(val.name).trim() : String(key).trim();
-          if (memberName && !people.includes(memberName)) {
-            people.push(memberName);
-            changed = true;
-          }
-        }
-      }
-
-      if (cloudSummaries && typeof cloudSummaries === "object") {
-        for (const [dateKey, dayMap] of Object.entries(cloudSummaries)) {
-          if (!dayMap || typeof dayMap !== "object") continue;
-          if (!summaries[dateKey]) summaries[dateKey] = {};
-          for (const [person, rec] of Object.entries(dayMap)) {
-            if (!rec || typeof rec !== "object") continue;
-            if (!people.includes(person)) {
-              people.push(person);
-              changed = true;
-            }
-            const decryptedText = await decryptText(rec.text);
-            const prev = summaries[dateKey][person];
-            if (!prev || prev.text !== decryptedText || prev.time !== rec.time) {
-              summaries[dateKey][person] = { text: decryptedText, time: rec.time || "" };
-              changed = true;
-            }
-          }
-        }
-      }
-      if (changed) {
-        savePeopleLocal();
-        try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
-        render();
-      }
-    }
 
     function startCloudPolling() {
       clearInterval(cloudTimer);
       if (!firebaseUrl) return;
-      window.pullFromCloud();
+      window.pullFromCloud(false);
       cloudTimer = setInterval(() => {
-        if (document.visibilityState === "visible") window.pullFromCloud();
-      }, 12000);
+        if (document.visibilityState === "visible") window.pullFromCloud(false);
+      }, 6000);
     }
 
     function buildInviteUrl() {
@@ -1232,6 +1196,24 @@
       document.getElementById("smsInviteLink").setAttribute("href", `sms:${sep}body=${encodeURIComponent(message)}`);
     }
 
+    function renderConfirmationBanner() {
+      const banner = document.getElementById("joinBanner");
+      if (accountRole === "admin" && pendingConfirmations.length > 0) {
+        const names = pendingConfirmations.map(c => c.name).join(", ");
+        banner.className = "join-banner show confirm";
+        document.getElementById("joinTitle").textContent = `Confirmation reçue — ${names}`;
+        document.getElementById("joinSub").textContent =
+          `${names} a rejoint le groupe « ${familyName || foyerCode} ». Les résumés sont synchronisés.`;
+      }
+    }
+
+    window.dismissJoinBanner = function() {
+      pendingConfirmations.forEach(c => { seenJoins[c.id] = true; });
+      try { localStorage.setItem(STORAGE_KEY_SEEN_JOINS, JSON.stringify(seenJoins)); } catch (e) {}
+      pendingConfirmations = [];
+      document.getElementById("joinBanner").className = "join-banner";
+    };
+
     function renderSettingsAccountUI() {
       const hasAccount = accountRole === "admin" || accountRole === "member";
       const isAdmin = accountRole === "admin";
@@ -1239,7 +1221,6 @@
       document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
       document.getElementById("createAdminCard").style.display = hasAccount ? "none" : "block";
       document.getElementById("joinFamilyCard").style.display = hasAccount ? "none" : "block";
-
       document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("firebaseCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("inviteCard").style.display = isAdmin ? "block" : "none";
@@ -1252,36 +1233,18 @@
         document.getElementById("displayCryptoStatus").textContent = cryptoCode ? "Activé (AES-256)" : "Aucun";
       }
 
-      const badge = document.getElementById("adminStatusBadge");
-      const loggedOutBox = document.getElementById("adminLoggedOutBox");
-      const loggedInBox = document.getElementById("adminLoggedInBox");
-      const inviteLockedNotice = document.getElementById("inviteLockedNotice");
-      const inviteControls = document.getElementById("inviteControls");
-      const syncLockedNotice = document.getElementById("syncLockedNotice");
-      const syncControls = document.getElementById("syncControls");
       const urlInput = document.getElementById("firebaseUrlInput");
-
       if (urlInput && document.activeElement !== urlInput) urlInput.value = firebaseUrl;
 
-      if (isAdmin && isAdminLoggedIn) {
-        badge.textContent = "Déverrouillé";
-        badge.classList.add("live");
-        loggedOutBox.style.display = "none";
-        loggedInBox.style.display = "block";
-        inviteLockedNotice.style.display = "none";
-        inviteControls.style.display = "flex";
-        syncLockedNotice.style.display = "none";
-        syncControls.style.display = "block";
-      } else {
-        badge.textContent = "Verrouillé";
-        badge.classList.remove("live");
-        loggedOutBox.style.display = "block";
-        loggedInBox.style.display = "none";
-        inviteLockedNotice.style.display = "block";
-        inviteControls.style.display = "none";
-        syncLockedNotice.style.display = "block";
-        syncControls.style.display = "none";
-      }
+      const unlocked = isAdmin && isAdminLoggedIn;
+      document.getElementById("adminStatusBadge").textContent = unlocked ? "Déverrouillé" : "Verrouillé";
+      document.getElementById("adminStatusBadge").className = unlocked ? "foyer-badge live" : "foyer-badge";
+      document.getElementById("adminLoggedOutBox").style.display = unlocked ? "none" : "block";
+      document.getElementById("adminLoggedInBox").style.display = unlocked ? "block" : "none";
+      document.getElementById("syncLockedNotice").style.display = unlocked ? "none" : "block";
+      document.getElementById("syncControls").style.display = unlocked ? "block" : "none";
+      document.getElementById("inviteLockedNotice").style.display = unlocked ? "none" : "block";
+      document.getElementById("inviteControls").style.display = unlocked ? "flex" : "none";
       updateSmsLink();
     }
 
@@ -1296,10 +1259,7 @@
     window.loginAdmin = function() {
       showMessage("");
       const input = document.getElementById("adminPinInput");
-      const pin = input.value.trim();
-      if (!pin) return;
-
-      if (pin === cryptoCode) {
+      if (input.value.trim() === cryptoCode) {
         isAdminLoggedIn = true;
         input.value = "";
         renderSettingsAccountUI();
@@ -1308,32 +1268,27 @@
       }
     };
 
-    window.logoutAdmin = function() {
-      isAdminLoggedIn = false;
-      renderSettingsAccountUI();
-    };
+    window.logoutAdmin = function() { isAdminLoggedIn = false; renderSettingsAccountUI(); };
 
     window.saveFirebaseUrl = async function() {
       if (!isAdminLoggedIn) return;
       showMessage("");
       const clean = normalizeDbUrl(document.getElementById("firebaseUrlInput").value);
       if (!/^https:\/\/[a-z0-9.-]+$/i.test(clean)) {
-        showMessage("Entrez une URL Firebase valide (ex. https://mon-projet-default-rtdb.firebaseio.com).");
+        showMessage("URL Firebase invalide.");
         return;
       }
       firebaseUrl = clean;
       localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
-      for (const name of people) await syncMemberToCloud(name);
-      if (familyName) {
-        await fetch(cloudEndpoint("familyName"), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(familyName)
-        });
+      try {
+        await fbPut("familyName", familyName || foyerCode);
+        for (const name of people) await syncMemberToCloud(name);
+        startCloudPolling();
+        updateSmsLink();
+        showMessage("Synchronisation activée. Copiez ou envoyez le nouveau lien d'invitation.", true);
+      } catch (e) {
+        showMessage(`Erreur Firebase : ${e.message}`, false);
       }
-      startCloudPolling();
-      updateSmsLink();
-      showMessage("Synchronisation familiale activée.", true);
     };
 
     window.copyInviteLink = async function() {
@@ -1349,12 +1304,8 @@
       }
     };
 
-    window.dismissJoinBanner = function() { document.getElementById("joinBanner").classList.remove("show"); };
-
     function formatDateFr(d) {
-      const dayName = DAYS_FR[d.getDay()];
-      const dayNum = d.getDate() === 1 ? "1er" : String(d.getDate());
-      return `${dayName} ${dayNum} ${MONTHS_FR[d.getMonth()]} ${d.getFullYear()}`;
+      return `${DAYS_FR[d.getDay()]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MONTHS_FR[d.getMonth()]} ${d.getFullYear()}`;
     }
 
     function localKey(d) {
@@ -1366,63 +1317,45 @@
     }
 
     function escapeHtml(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     async function extractXhtmlFromEpub(buffer) {
       const view = new DataView(buffer);
       const bytes = new Uint8Array(buffer);
       const decoder = new TextDecoder("utf-8");
-
       let eocd = -1;
       for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
         if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       }
       if (eocd === -1) throw new Error("Fichier EPUB/ZIP invalide.");
-
       const count = view.getUint16(eocd + 10, true);
       let offset = view.getUint32(eocd + 16, true);
       const files = [];
-
       for (let i = 0; i < count; i++) {
-        if (offset + 46 > bytes.length) break;
-        if (view.getUint32(offset, true) !== 0x02014b50) break;
-
+        if (offset + 46 > bytes.length || view.getUint32(offset, true) !== 0x02014b50) break;
         const method = view.getUint16(offset + 10, true);
         const compSize = view.getUint32(offset + 20, true);
         const nameLen = view.getUint16(offset + 28, true);
         const extraLen = view.getUint16(offset + 30, true);
         const commentLen = view.getUint16(offset + 32, true);
         const localHeaderOffset = view.getUint32(offset + 42, true);
-
         const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
         offset += 46 + nameLen + extraLen + commentLen;
-
         if (!/\.(xhtml|html|htm)$/i.test(name)) continue;
-        if (localHeaderOffset + 30 > bytes.length) continue;
-
         const lNameLen = view.getUint16(localHeaderOffset + 26, true);
         const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
         const start = localHeaderOffset + 30 + lNameLen + lExtraLen;
         const data = bytes.subarray(start, start + compSize);
-
         let raw;
-        if (method === 0) {
-          raw = data;
-        } else if (method === 8) {
+        if (method === 0) raw = data;
+        else if (method === 8) {
           const ds = new DecompressionStream("deflate-raw");
           const writer = ds.writable.getWriter();
           writer.write(data);
           writer.close();
           raw = new Uint8Array(await new Response(ds.readable).arrayBuffer());
-        } else {
-          continue;
-        }
+        } else continue;
         files.push(decoder.decode(raw));
       }
       return files;
@@ -1431,8 +1364,7 @@
     function normalizeSpace(s) { return (s || "").replace(/[\u00a0\u202f\u2009]/g, " ").replace(/\s+/g, " ").trim(); }
 
     function matchDateHeader(text) {
-      const clean = normalizeSpace(text);
-      const m = clean.match(/^(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2})\s*(?:er|re|ère)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre)(?:\s+20\d{2})?$/i);
+      const m = normalizeSpace(text).match(/^(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2})\s*(?:er|re|ère)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre)(?:\s+20\d{2})?$/i);
       if (!m) return null;
       const month = MONTH_MAP[m[2].toLowerCase()];
       return month ? `${month}-${m[1].padStart(2, "0")}` : null;
@@ -1454,17 +1386,14 @@
           const k = matchDateHeader(t);
           if (k) { flush(); key = k; verse = ""; bodyParts = []; ref = ""; continue; }
           if (!key) continue;
-          if (!verse) {
-            verse = t;
-          } else {
+          if (!verse) verse = t;
+          else {
             const refMatch = t.match(/(w\d{2}\.\d{2}\s+[\d\-]+\s*§.*|w\d{2}\.\d{2}.*)$/);
             if (refMatch) {
               ref = refMatch[1].trim();
               const cleanBody = t.slice(0, refMatch.index).trim();
               if (cleanBody) bodyParts.push(cleanBody);
-            } else {
-              bodyParts.push(t);
-            }
+            } else bodyParts.push(t);
           }
         }
         flush();
@@ -1474,27 +1403,17 @@
 
     function renderPeople() {
       const titleEl = document.getElementById("familySummariesTitle");
-      if (titleEl) {
-        titleEl.textContent = familyName ? `Résumés — ${familyName}` : "Résumés de la famille";
-      }
-
+      if (titleEl) titleEl.textContent = familyName ? `Résumés — ${familyName}` : "Résumés de la famille";
       document.getElementById("membersCountBadge").textContent = `${people.length} membre${people.length > 1 ? "s" : ""}`;
-
       document.getElementById("mainPeopleRow").innerHTML = people.map(name => {
         const safe = escapeHtml(name);
-        const active = name === activePerson ? " active" : "";
-        return `<div class="person-pill${active}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button></div>`;
+        return `<div class="person-pill${name === activePerson ? " active" : ""}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button></div>`;
       }).join("");
-
       document.getElementById("settingsPeopleRow").innerHTML = people.map(name => {
         const safe = escapeHtml(name);
-        const active = name === activePerson ? " active" : "";
-        const del = people.length > 1
-          ? `<button type="button" class="person-del" title="Retirer ${safe}" onclick="window.removePerson('${safe}')">✕</button>`
-          : "";
-        return `<div class="person-pill${active}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>${del}</div>`;
+        const del = people.length > 1 ? `<button type="button" class="person-del" onclick="window.removePerson('${safe}')">✕</button>` : "";
+        return `<div class="person-pill${name === activePerson ? " active" : ""}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>${del}</div>`;
       }).join("");
-
       updateSmsLink();
     }
 
@@ -1504,9 +1423,7 @@
       const activeSaved = dayMap[activePerson];
       const input = document.getElementById("summaryInput");
       const badge = document.getElementById("savedBadge");
-
       if (document.activeElement !== input) input.value = activeSaved ? activeSaved.text : "";
-
       if (activeSaved && activeSaved.text) {
         badge.textContent = `Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
         badge.className = "saved-badge done";
@@ -1514,16 +1431,12 @@
         badge.textContent = "Pas encore écrit";
         badge.className = "saved-badge";
       }
-
       const extraNames = Object.keys(dayMap).filter(n => !people.includes(n));
       const allNames = [...people, ...extraNames];
-
       document.getElementById("summariesList").innerHTML = allNames.map(name => {
         const rec = dayMap[name];
         const safe = escapeHtml(name);
-        if (rec && rec.text) {
-          return `<div class="summary-item filled"><span class="summary-item-name">${safe} :</span> « ${escapeHtml(rec.text)} »</div>`;
-        }
+        if (rec && rec.text) return `<div class="summary-item filled"><span class="summary-item-name">${safe} :</span> « ${escapeHtml(rec.text)} »</div>`;
         return `<div class="summary-item"><span class="summary-item-name">${safe} :</span> <span style="color:var(--muted);">en attente</span></div>`;
       }).join("");
     }
@@ -1532,9 +1445,7 @@
       const todayStr = localKey(new Date());
       const curStr = localKey(currentDate);
       const diff = Math.round((new Date(curStr + "T12:00:00") - new Date(todayStr + "T12:00:00")) / 86400000);
-
-      document.getElementById("dateTag").textContent =
-        diff === 0 ? "Aujourd'hui" : diff === -1 ? "Hier" : diff === 1 ? "Demain" : "Autre date";
+      document.getElementById("dateTag").textContent = diff === 0 ? "Aujourd'hui" : diff === -1 ? "Hier" : diff === 1 ? "Demain" : "Autre date";
       document.getElementById("dateFull").textContent = formatDateFr(currentDate);
       document.getElementById("backTodayBtn").style.display = diff === 0 ? "none" : "inline-block";
 
@@ -1545,24 +1456,19 @@
 
       const area = document.getElementById("scriptureArea");
       const entry = entries[monthDayKey(currentDate)];
-      if (!entry) {
-        area.innerHTML = `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : "Importez le fichier EPUB dans l'onglet Paramètres."}</div>`;
-      } else {
-        area.innerHTML = `<div class="scripture-box" style="font-size:${fontSize}px;"><p class="scripture-verse">${escapeHtml(entry.verse)}</p><p class="scripture-body">${escapeHtml(entry.body)}</p>${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}</div>`;
-      }
+      area.innerHTML = !entry
+        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : "Importez le fichier EPUB dans l'onglet Paramètres."}</div>`
+        : `<div class="scripture-box" style="font-size:${fontSize}px;"><p class="scripture-verse">${escapeHtml(entry.verse)}</p><p class="scripture-body">${escapeHtml(entry.body)}</p>${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}</div>`;
 
       renderPeople();
       renderSummaries();
       renderSettingsAccountUI();
+      renderConfirmationBanner();
     }
 
     window.moveDay = function(delta) { currentDate.setDate(currentDate.getDate() + delta); render(); };
     window.goToday = function() { currentDate = new Date(); render(); };
-    window.changeFont = function(delta) {
-      fontSize = Math.min(24, Math.max(14, fontSize + delta));
-      localStorage.setItem(STORAGE_KEY_FONT, String(fontSize));
-      render();
-    };
+    window.changeFont = function(delta) { fontSize = Math.min(24, Math.max(14, fontSize + delta)); localStorage.setItem(STORAGE_KEY_FONT, String(fontSize)); render(); };
     window.selectPerson = function(name) { activePerson = name; savePeopleLocal(); render(); };
     window.removePerson = async function(name) {
       if (people.length <= 1) return;
@@ -1570,27 +1476,27 @@
       if (activePerson === name) activePerson = people[0];
       savePeopleLocal();
       render();
-      await removeMemberFromCloud(name);
+      if (firebaseUrl) await fbDelete(`members/${encodeURIComponent(name)}`).catch(() => {});
     };
     window.saveSummary = async function() {
       const text = document.getElementById("summaryInput").value.trim();
       const dateKey = localKey(currentDate);
       if (!summaries[dateKey]) summaries[dateKey] = {};
       let record = null;
-      if (!text) {
-        delete summaries[dateKey][activePerson];
-      } else {
+      if (!text) delete summaries[dateKey][activePerson];
+      else {
         const now = new Date();
-        record = {
-          text,
-          time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
-        };
+        record = { text, time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` };
         summaries[dateKey][activePerson] = record;
       }
       try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
       renderSummaries();
-      await syncMemberToCloud(activePerson);
-      await syncDaySummaryToCloud(dateKey, activePerson, record);
+      if (firebaseUrl) {
+        await syncMemberToCloud(activePerson);
+        const ok = await syncDaySummaryToCloud(dateKey, activePerson, record);
+        if (!ok) showMessage(`Échec de l'envoi Firebase (${lastSyncError || "vérifiez les règles"}).`, false);
+        else await window.pullFromCloud(false);
+      }
     };
     window.importEpub = async function(input) {
       const file = input.files && input.files[0];
@@ -1599,16 +1505,14 @@
       try {
         const htmlFiles = await extractXhtmlFromEpub(await file.arrayBuffer());
         const parsed = parseEntries(htmlFiles);
-        if (Object.keys(parsed).length === 0) throw new Error("Aucune date quotidienne reconnue dans ce fichier EPUB.");
+        if (Object.keys(parsed).length === 0) throw new Error("Aucune date quotidienne reconnue.");
         entries = parsed;
         try { localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries)); } catch (e) {}
         render();
         showMessage("Brochure chargée en local.", true);
       } catch (err) {
         showMessage(err.message || "Impossible de lire ce fichier EPUB.");
-      } finally {
-        input.value = "";
-      }
+      } finally { input.value = ""; }
     };
 
     loadSavedData();
