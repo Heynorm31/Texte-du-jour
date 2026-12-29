@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Texte du jour" />
-  <title>Texte du jour — EPUB</title>
+  <title>Texte du jour — Famille</title>
   <style>
     :root {
       --bg: #f5f3ee;
@@ -18,6 +18,9 @@
       --accent-bg: #fdf5e7;
       --accent-border: #e6c695;
       --accent-text: #865815;
+      --sms-bg: #eef5fc;
+      --sms-border: #bdd8f2;
+      --sms-text: #1c5387;
       --text: #1f2423;
       --muted: #626966;
       --radius: 16px;
@@ -27,7 +30,7 @@
 
     body {
       margin: 0;
-      padding: 16px 16px 48px;
+      padding: 16px 16px 52px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -48,6 +51,7 @@
       box-shadow: 0 3px 16px rgba(0, 0, 0, 0.04);
     }
 
+    /* Navigation Date */
     .date-bar {
       display: flex;
       align-items: center;
@@ -101,6 +105,25 @@
       text-decoration: underline;
       cursor: pointer;
       padding: 2px 6px;
+    }
+
+    /* En-têtes de section */
+    .text-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
     }
 
     /* Personnes */
@@ -188,71 +211,7 @@
       flex-shrink: 0;
     }
 
-    .import-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .file-label {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 18px;
-      border-radius: 12px;
-      background: var(--accent-bg);
-      border: 1.5px solid var(--accent-border);
-      color: var(--accent-text);
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .file-label input[type="file"] {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .status-text {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .status-text.ok {
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 5px 11px;
-      border-radius: 999px;
-    }
-
-    .text-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
+    /* Texte du jour */
     .size-btns {
       display: flex;
       gap: 6px;
@@ -307,6 +266,7 @@
       border-radius: 12px;
     }
 
+    /* Résumé en une phrase */
     .summary-input {
       width: 100%;
       font-family: inherit;
@@ -386,6 +346,133 @@
       font-weight: 700;
     }
 
+    /* Invitation SMS & Foyer */
+    .foyer-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--sms-bg);
+      color: var(--sms-text);
+      border: 1px solid var(--sms-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sms-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .sms-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sms-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--sms-border);
+      background: var(--sms-bg);
+      color: var(--sms-text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sms-btn:active { transform: scale(0.97); }
+
+    .secondary-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .join-banner {
+      background: var(--sms-bg);
+      border: 1.5px solid var(--sms-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .join-banner.show { display: block; }
+
+    .join-title {
+      font-weight: 700;
+      color: var(--sms-text);
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+    }
+
+    .join-sub {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    /* Import EPUB */
+    .import-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .status-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-text.ok {
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
     .msg-box {
       margin-top: 10px;
       padding: 10px 12px;
@@ -401,6 +488,13 @@
 </head>
 <body>
   <div class="wrap">
+    <!-- Bannière d'accueil quand on ouvre un lien d'invitation SMS -->
+    <div class="join-banner" id="joinBanner">
+      <p class="join-title" id="joinTitle">👋 Invitation familiale reçue</p>
+      <p class="join-sub" id="joinSub">Cet appareil est maintenant relié au foyer familial.</p>
+      <button type="button" class="secondary-btn" style="padding:7px 12px; font-size:0.82rem;" onclick="window.dismissJoinBanner()">Compris ✓</button>
+    </div>
+
     <!-- 1. Date + Flèches -->
     <div class="card date-bar">
       <button type="button" class="arrow-btn" title="Jour précédent" onclick="window.moveDay(-1)">◀</button>
@@ -468,7 +562,22 @@
       <div class="summaries-list" id="summariesList"></div>
     </div>
 
-    <!-- 5. Importer le fichier EPUB -->
+    <!-- 5. Inviter un membre de la famille par SMS (Porte d'entrée) -->
+    <div class="card">
+      <div class="text-header">
+        <h2 class="section-title">Inviter par SMS</h2>
+        <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
+      </div>
+      <p class="sms-desc">
+        Envoie un texto contenant le lien d'accès direct avec votre code de foyer pour installer et relier l'application sur un autre appareil.
+      </p>
+      <div class="sms-actions">
+        <a id="smsInviteLink" class="sms-btn" href="#">💬 Envoyer l'invitation par SMS</a>
+        <button type="button" class="secondary-btn" id="copyInviteBtn" onclick="window.copyInviteLink()">📋 Copier le lien</button>
+      </div>
+    </div>
+
+    <!-- 6. Importer le fichier EPUB -->
     <div class="card">
       <div class="import-row">
         <label class="file-label">
@@ -499,13 +608,57 @@
     const STORAGE_KEY_SUMMARIES = "tdj_summaries_by_person_v1";
     const STORAGE_KEY_PEOPLE = "tdj_people_v1";
     const STORAGE_KEY_ACTIVE = "tdj_active_person_v1";
+    const STORAGE_KEY_FOYER = "tdj_foyer_code_v1";
 
     let currentDate = new Date();
     let fontSize = Number(localStorage.getItem(STORAGE_KEY_FONT)) || 17;
     let entries = {};
     let people = ["Moi"];
     let activePerson = "Moi";
-    let summaries = {}; // { "YYYY-MM-DD": { "Nom": { text, time } } }
+    let summaries = {};
+    let foyerCode = "";
+
+    function generateFoyerCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "FAM-";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function checkUrlInvitation() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const invitedFoyer = (params.get("foyer") || "").trim().toUpperCase();
+        const invitedPeople = (params.get("membres") || "").trim();
+
+        if (invitedFoyer) {
+          foyerCode = invitedFoyer;
+          localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+
+          if (invitedPeople) {
+            const list = invitedPeople.split(",").map(s => s.trim()).filter(Boolean);
+            list.forEach(name => {
+              if (!people.includes(name)) people.push(name);
+            });
+            savePeople();
+          }
+
+          const banner = document.getElementById("joinBanner");
+          document.getElementById("joinTitle").textContent = `👋 Bienvenue dans le foyer ${foyerCode}`;
+          document.getElementById("joinSub").textContent =
+            "Ajoute ton prénom ci-dessous, importe le fichier EPUB une fois et écris ton résumé du jour.";
+          banner.classList.add("show");
+
+          // Nettoie l'URL tout en gardant le code en mémoire
+          if (window.history && window.history.replaceState) {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+        }
+      } catch (e) {}
+    }
 
     function loadSavedData() {
       try {
@@ -523,6 +676,16 @@
           if (Array.isArray(parsedPeople) && parsedPeople.length > 0) people = parsedPeople;
         }
       } catch (e) {}
+
+      const savedFoyer = localStorage.getItem(STORAGE_KEY_FOYER);
+      if (savedFoyer) {
+        foyerCode = savedFoyer;
+      } else {
+        foyerCode = generateFoyerCode();
+        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      }
+
+      checkUrlInvitation();
 
       const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
       activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
@@ -542,6 +705,44 @@
         localStorage.setItem(STORAGE_KEY_ACTIVE, activePerson);
       } catch (e) {}
     }
+
+    function buildInviteUrl() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      params.set("foyer", foyerCode);
+      if (people.length > 0) {
+        params.set("membres", people.join(","));
+      }
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    function updateSmsLink() {
+      document.getElementById("foyerCodeBadge").textContent = `Foyer : ${foyerCode}`;
+      const inviteUrl = buildInviteUrl();
+      const message =
+        `Bonjour ! Rejoins notre application familiale pour lire le Texte du jour ensemble (${foyerCode}) : ${inviteUrl}`;
+
+      const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+      const separator = isApple ? "&" : "?";
+      const smsHref = `sms:${separator}body=${encodeURIComponent(message)}`;
+      document.getElementById("smsInviteLink").setAttribute("href", smsHref);
+    }
+
+    window.copyInviteLink = async function() {
+      const inviteUrl = buildInviteUrl();
+      const btn = document.getElementById("copyInviteBtn");
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        btn.textContent = "✓ Lien copié !";
+        setTimeout(() => { btn.textContent = "📋 Copier le lien"; }, 2200);
+      } catch (e) {
+        window.prompt("Copie ce lien d'invitation :", inviteUrl);
+      }
+    };
+
+    window.dismissJoinBanner = function() {
+      document.getElementById("joinBanner").classList.remove("show");
+    };
 
     function formatDateFr(d) {
       const dayName = DAYS_FR[d.getDay()];
@@ -720,6 +921,7 @@
           </div>
         `;
       }).join("");
+      updateSmsLink();
     }
 
     function renderSummaries() {
