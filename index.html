@@ -204,17 +204,6 @@
 
     .person-pill.active .person-btn { color: #ffffff; }
 
-    .person-del {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.82rem;
-      padding: 8px 10px 8px 2px;
-      cursor: pointer;
-    }
-
-    .person-pill.active .person-del { color: rgba(255, 255, 255, 0.85); }
-
     .add-person-row { display: flex; gap: 8px; }
 
     .form-stack { display: flex; flex-direction: column; gap: 10px; }
@@ -823,10 +812,6 @@
     }
 
     window.toggleSettingsPanel = function(panel) {
-      if (panel === "epub" && accountRole !== "admin") {
-        showMessage("Seul l'administrateur peut importer un document.");
-        return;
-      }
       openSettingsPanel = openSettingsPanel === panel ? "" : panel;
       renderSettingsAccountUI();
     };
@@ -937,7 +922,6 @@
 
       accountRole = "member";
       isAdminLoggedIn = false;
-      if (openSettingsPanel === "epub") openSettingsPanel = "";
       localStorage.setItem(STORAGE_KEY_ACCOUNT_ROLE, accountRole);
       savePeopleLocal();
       return true;
@@ -1074,21 +1058,6 @@
       }
     }
 
-    async function syncEpubToCloud(parsedEntries) {
-      if (!firebaseUrl || accountRole !== "admin") return false;
-      try {
-        await fbPut("epub", {
-          updatedAt: Date.now(),
-          entries: parsedEntries
-        });
-        lastSyncError = "";
-        return true;
-      } catch (e) {
-        lastSyncError = e.message;
-        return false;
-      }
-    }
-
     window.createAdminAccount = async function() {
       showMessage("");
       const name = document.getElementById("createAdminName").value.trim();
@@ -1123,12 +1092,11 @@
       if (firebaseUrl) {
         await fbPut("familyName", familyName).catch(() => {});
         await syncMemberToCloud(name);
-        if (Object.keys(entries).length > 0) await syncEpubToCloud(entries);
         startCloudPolling();
       }
 
       render();
-      showMessage(`Groupe « ${familyName} » créé. Vous pouvez maintenant importer votre document EPUB.`, true);
+      showMessage(`Groupe « ${familyName} » créé. Vous pouvez importer votre document EPUB.`, true);
     };
 
     window.joinExistingFamily = async function() {
@@ -1187,7 +1155,7 @@
       const isAdmin = accountRole === "admin";
       const leavingName = myProfileName || activePerson;
       const confirmMsg = isAdmin
-        ? "Supprimer ce groupe familial, ses membres, le document partagé et ses résumés ?"
+        ? "Supprimer ce groupe familial, ses membres et ses résumés ?"
         : "Quitter ce groupe familial et supprimer votre compte / membre pour tout le groupe ?";
 
       if (!window.confirm(confirmMsg)) return;
@@ -1249,12 +1217,11 @@
       try {
         await pruneExpiredSummaries();
 
-        const [cloudMembers, cloudSummaries, cloudFamilyName, cloudConfirmations, cloudEpub] = await Promise.all([
+        const [cloudMembers, cloudSummaries, cloudFamilyName, cloudConfirmations] = await Promise.all([
           fbGet("members").catch(() => null),
           fbGet("summaries").catch(() => null),
           fbGet("familyName").catch(() => null),
-          fbGet("joinConfirmations").catch(() => null),
-          fbGet("epub").catch(() => null)
+          fbGet("joinConfirmations").catch(() => null)
         ]);
 
         if (lastSyncError) throw new Error(lastSyncError);
@@ -1267,7 +1234,6 @@
           people = [];
           activePerson = "";
           summaries = {};
-          entries = {};
           localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
           localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
           localStorage.removeItem(STORAGE_KEY_CRYPTO_CODE);
@@ -1275,7 +1241,6 @@
           localStorage.removeItem(STORAGE_KEY_PEOPLE);
           localStorage.removeItem(STORAGE_KEY_ACTIVE);
           localStorage.removeItem(STORAGE_KEY_SUMMARIES);
-          localStorage.removeItem(STORAGE_KEY_EPUB);
           clearInterval(cloudTimer);
           badge.textContent = "Local seulement";
           badge.className = "foyer-badge";
@@ -1287,14 +1252,6 @@
         if (typeof cloudFamilyName === "string" && cloudFamilyName.trim() && cloudFamilyName !== familyName) {
           familyName = cloudFamilyName.trim();
           localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
-        }
-
-        if (cloudEpub && typeof cloudEpub === "object" && cloudEpub.entries && typeof cloudEpub.entries === "object") {
-          entries = cloudEpub.entries;
-          try { localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries)); } catch (e) {}
-        } else if (cloudEpub === null && accountRole === "member" && Object.keys(entries).length > 0) {
-          entries = {};
-          localStorage.removeItem(STORAGE_KEY_EPUB);
         }
 
         let changed = false;
@@ -1416,7 +1373,7 @@
         banner.className = "join-banner show confirm";
         document.getElementById("joinTitle").textContent = `Confirmation reçue — ${names}`;
         document.getElementById("joinSub").textContent =
-          `${names} a rejoint le groupe « ${familyName || foyerCode} ». Les résumés et le document sont synchronisés.`;
+          `${names} a rejoint le groupe « ${familyName || foyerCode} ». Les résumés sont synchronisés.`;
       }
     }
 
@@ -1433,7 +1390,7 @@
 
       document.getElementById("menuCreateBtn").style.display = hasAccount ? "none" : "flex";
       document.getElementById("menuJoinBtn").style.display = hasAccount ? "none" : "flex";
-      document.getElementById("menuEpubBtn").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("menuEpubBtn").style.display = "flex";
 
       document.getElementById("menuCreateBtn").classList.toggle("active", openSettingsPanel === "create");
       document.getElementById("menuJoinBtn").classList.toggle("active", openSettingsPanel === "join");
@@ -1448,7 +1405,7 @@
       document.getElementById("createAdminCard").style.display = (!hasAccount && openSettingsPanel === "create") ? "block" : "none";
       document.getElementById("joinFamilyCard").style.display = (!hasAccount && openSettingsPanel === "join") ? "block" : "none";
       document.getElementById("membersCard").style.display = openSettingsPanel === "members" ? "block" : "none";
-      document.getElementById("epubCard").style.display = (isAdmin && openSettingsPanel === "epub") ? "block" : "none";
+      document.getElementById("epubCard").style.display = openSettingsPanel === "epub" ? "block" : "none";
 
       document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
       document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
@@ -1477,7 +1434,7 @@
       document.getElementById("inviteControls").style.display = unlocked ? "flex" : "none";
 
       const hasEpub = Object.keys(entries).length > 0;
-      document.getElementById("deleteEpubRow").style.display = (isAdmin && hasEpub) ? "block" : "none";
+      document.getElementById("deleteEpubRow").style.display = hasEpub ? "block" : "none";
       updateSmsLink();
     }
 
@@ -1516,7 +1473,6 @@
       try {
         await fbPut("familyName", familyName || foyerCode);
         for (const name of people) await syncMemberToCloud(name);
-        if (Object.keys(entries).length > 0) await syncEpubToCloud(entries);
         startCloudPolling();
         updateSmsLink();
         showMessage("Synchronisation activée. Copiez ou envoyez le nouveau lien d'invitation.", true);
@@ -1657,9 +1613,7 @@
       }).join("");
       document.getElementById("settingsPeopleRow").innerHTML = people.map(name => {
         const safe = escapeHtml(name);
-        const canDel = people.length > 1 && accountRole === "admin" && isAdminLoggedIn;
-        const del = canDel ? `<button type="button" class="person-del" onclick="window.removePerson('${safe}')">✕</button>` : "";
-        return `<div class="person-pill${name === activePerson ? " active" : ""}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>${del}</div>`;
+        return `<div class="person-pill${name === activePerson ? " active" : ""}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button></div>`;
       }).join("");
       updateSmsLink();
     }
@@ -1725,7 +1679,7 @@
       const area = document.getElementById("scriptureArea");
       const entry = entries[monthDayKey(currentDate)];
       area.innerHTML = !entry
-        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : (accountRole === "admin" ? "Importez le document EPUB dans l'onglet Paramètres." : "En attente de la brochure importée par l'administrateur.")}</div>`
+        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : "Importez votre document EPUB dans l'onglet Paramètres."}</div>`
         : `<div class="scripture-box" style="font-size:${fontSize}px;"><p class="scripture-verse">${escapeHtml(entry.verse)}</p><p class="scripture-body">${escapeHtml(entry.body)}</p>${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}</div>`;
 
       renderPeople();
@@ -1738,15 +1692,6 @@
     window.goToday = function() { currentDate = new Date(); render(); };
     window.changeFont = function(delta) { fontSize = Math.min(24, Math.max(14, fontSize + delta)); localStorage.setItem(STORAGE_KEY_FONT, String(fontSize)); render(); };
     window.selectPerson = function(name) { activePerson = name; savePeopleLocal(); render(); };
-    window.removePerson = async function(name) {
-      if (!(accountRole === "admin" && isAdminLoggedIn)) return;
-      if (people.length <= 1) return;
-      people = people.filter(p => p !== name);
-      if (activePerson === name) activePerson = myProfileName || people[0] || "";
-      savePeopleLocal();
-      render();
-      if (firebaseUrl) await fbDelete(`members/${encodeURIComponent(name)}`).catch(() => {});
-    };
     window.saveSummary = async function() {
       if (!canEditActivePerson()) return;
       await pruneExpiredSummaries();
@@ -1774,11 +1719,6 @@
       }
     };
     window.importEpub = async function(input) {
-      if (accountRole !== "admin") {
-        showMessage("Seul l'administrateur peut importer un document.");
-        input.value = "";
-        return;
-      }
       const file = input.files && input.files[0];
       if (!file) return;
       showMessage("");
@@ -1788,26 +1728,16 @@
         if (Object.keys(parsed).length === 0) throw new Error("Aucune date quotidienne reconnue dans ce document.");
         entries = parsed;
         try { localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries)); } catch (e) {}
-        if (firebaseUrl) {
-          const ok = await syncEpubToCloud(entries);
-          if (!ok) {
-            showMessage(`Document chargé en local, mais échec du partage Firebase (${lastSyncError || "taille ou règles"}).`, false);
-            render();
-            return;
-          }
-        }
         render();
-        showMessage(`Document « ${file.name} » chargé et partagé (${Object.keys(entries).length} jours).`, true);
+        showMessage(`Document « ${file.name} » chargé en local (${Object.keys(entries).length} jours).`, true);
       } catch (err) {
         showMessage(err.message || "Impossible de lire ce document EPUB.");
       } finally { input.value = ""; }
     };
-    window.deleteEpub = async function() {
-      if (accountRole !== "admin") return;
-      if (!window.confirm("Supprimer le document EPUB pour vous et tout le groupe ?")) return;
+    window.deleteEpub = function() {
+      if (!window.confirm("Supprimer le document EPUB chargé sur cet appareil ?")) return;
       entries = {};
       localStorage.removeItem(STORAGE_KEY_EPUB);
-      if (firebaseUrl) await fbDelete("epub").catch(() => {});
       render();
       showMessage("Document supprimé.", true);
     };
