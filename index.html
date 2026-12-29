@@ -423,6 +423,12 @@
     .join-banner.confirm .join-title { color: var(--primary); }
     .join-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--text); }
 
+    .import-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .import-row {
       display: flex;
       flex-wrap: wrap;
@@ -444,15 +450,6 @@
       color: var(--accent-text);
       font-weight: 700;
       font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .file-label input[type="file"] {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
       cursor: pointer;
     }
 
@@ -591,7 +588,7 @@
           <span id="menuMembersArrow">▾</span>
         </button>
         <button type="button" class="menu-btn" id="menuEpubBtn" onclick="window.toggleSettingsPanel('epub')">
-          <span>Importer un fichier EPUB</span>
+          <span>Importer un document</span>
           <span id="menuEpubArrow">▾</span>
         </button>
       </div>
@@ -734,19 +731,23 @@
       </div>
 
       <div class="card" id="epubCard" style="display:none;">
-        <div class="import-row">
-          <label class="file-label">
-            Importer le fichier EPUB
-            <input type="file" id="epubInput" accept="*/*" onchange="window.importEpub(this)" />
-          </label>
-          <span class="status-text" id="statusText">Aucune brochure chargée</span>
+        <div class="import-stack">
+          <div class="import-row">
+            <button type="button" class="file-label" onclick="window.triggerEpubPicker()">
+              Choisir un fichier EPUB
+            </button>
+            <input type="file" id="epubInput" accept=".epub,.zip,application/epub+zip,*/*" style="display:none;" onchange="window.importEpub(this)" />
+            <span class="status-text" id="statusText">Aucune brochure chargée</span>
+          </div>
+          <div id="deleteEpubRow" style="display:none;">
+            <button type="button" class="danger-btn" onclick="window.deleteEpub()">Supprimer le document</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Remplacez cette URL par votre base Firebase Realtime Database partagée
     const DEFAULT_FIREBASE_URL = "";
 
     const DAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -823,6 +824,15 @@
       if (panel === "epub" && accountRole !== "admin") return;
       openSettingsPanel = openSettingsPanel === panel ? "" : panel;
       renderSettingsAccountUI();
+    };
+
+    window.triggerEpubPicker = function() {
+      if (accountRole !== "admin") {
+        showMessage("Seul l'administrateur peut importer un document.");
+        return;
+      }
+      const input = document.getElementById("epubInput");
+      if (input) input.click();
     };
 
     async function deriveAesKey(passphrase, saltStr) {
@@ -1084,7 +1094,7 @@
       people = [name];
       activePerson = name;
       myProfileName = name;
-      openSettingsPanel = "members";
+      openSettingsPanel = "epub";
 
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
       localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
@@ -1104,7 +1114,7 @@
       }
 
       render();
-      showMessage(`Groupe « ${familyName} » créé. Vous pouvez maintenant importer votre fichier EPUB ou partager le lien d'invitation.`, true);
+      showMessage(`Groupe « ${familyName} » créé. Vous pouvez maintenant importer votre document EPUB.`, true);
     };
 
     window.joinExistingFamily = async function() {
@@ -1432,6 +1442,9 @@
       document.getElementById("syncControls").style.display = unlocked ? "block" : "none";
       document.getElementById("inviteLockedNotice").style.display = unlocked ? "none" : "block";
       document.getElementById("inviteControls").style.display = unlocked ? "flex" : "none";
+
+      const hasEpub = Object.keys(entries).length > 0;
+      document.getElementById("deleteEpubRow").style.display = (isAdmin && hasEpub) ? "block" : "none";
       updateSmsLink();
     }
 
@@ -1537,6 +1550,9 @@
         let raw;
         if (method === 0) raw = data;
         else if (method === 8) {
+          if (typeof DecompressionStream === "undefined") {
+            throw new Error("Ce navigateur ne supporte pas la décompression EPUB.");
+          }
           const ds = new DecompressionStream("deflate-raw");
           const writer = ds.writable.getWriter();
           writer.write(data);
@@ -1675,7 +1691,7 @@
       const area = document.getElementById("scriptureArea");
       const entry = entries[monthDayKey(currentDate)];
       area.innerHTML = !entry
-        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : (accountRole === "admin" ? "Importez le fichier EPUB dans l'onglet Paramètres." : "En attente de la brochure importée par l'administrateur.")}</div>`
+        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : (accountRole === "admin" ? "Importez le document EPUB dans l'onglet Paramètres." : "En attente de la brochure importée par l'administrateur.")}</div>`
         : `<div class="scripture-box" style="font-size:${fontSize}px;"><p class="scripture-verse">${escapeHtml(entry.verse)}</p><p class="scripture-body">${escapeHtml(entry.body)}</p>${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}</div>`;
 
       renderPeople();
@@ -1720,7 +1736,7 @@
     };
     window.importEpub = async function(input) {
       if (accountRole !== "admin") {
-        showMessage("Seul l'administrateur peut importer le fichier EPUB.");
+        showMessage("Seul l'administrateur peut importer un document.");
         input.value = "";
         return;
       }
@@ -1730,14 +1746,22 @@
       try {
         const htmlFiles = await extractXhtmlFromEpub(await file.arrayBuffer());
         const parsed = parseEntries(htmlFiles);
-        if (Object.keys(parsed).length === 0) throw new Error("Aucune date quotidienne reconnue.");
+        if (Object.keys(parsed).length === 0) throw new Error("Aucune date quotidienne reconnue dans ce document.");
         entries = parsed;
         try { localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries)); } catch (e) {}
         render();
-        showMessage("Brochure chargée en local.", true);
+        showMessage(`Document « ${file.name} » chargé (${Object.keys(entries).length} jours).`, true);
       } catch (err) {
-        showMessage(err.message || "Impossible de lire ce fichier EPUB.");
+        showMessage(err.message || "Impossible de lire ce document EPUB.");
       } finally { input.value = ""; }
+    };
+    window.deleteEpub = function() {
+      if (accountRole !== "admin") return;
+      if (!window.confirm("Supprimer le document EPUB chargé sur cet appareil ?")) return;
+      entries = {};
+      localStorage.removeItem(STORAGE_KEY_EPUB);
+      render();
+      showMessage("Document supprimé.", true);
     };
 
     loadSavedData();
