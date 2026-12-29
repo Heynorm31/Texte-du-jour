@@ -180,6 +180,20 @@
 
     .add-person-row { display: flex; gap: 8px; }
 
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
     .field-input {
       flex: 1;
       width: 100%;
@@ -338,6 +352,18 @@
       cursor: pointer;
     }
 
+    .danger-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #f0c2c2;
+      background: #fdf2f2;
+      color: #8f2424;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .join-banner {
       background: var(--sms-bg);
       border: 1.5px solid var(--sms-border);
@@ -410,6 +436,34 @@
       color: var(--primary);
     }
 
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .info-pill {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .info-pill span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .info-pill strong {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
     .admin-lock-note { font-size: 0.82rem; color: var(--muted); margin: 8px 0 0; }
   </style>
 </head>
@@ -417,7 +471,7 @@
   <div class="wrap">
     <div class="join-banner" id="joinBanner">
       <p class="join-title" id="joinTitle">Invitation familiale reçue</p>
-      <p class="join-sub" id="joinSub">Cet appareil est relié au code du foyer reçu par SMS.</p>
+      <p class="join-sub" id="joinSub">Cet appareil est relié au groupe familial.</p>
       <button type="button" class="secondary-btn" style="padding:7px 12px; font-size:0.82rem;" onclick="window.dismissJoinBanner()">Compris</button>
     </div>
 
@@ -451,7 +505,7 @@
 
       <div class="card">
         <div class="text-header">
-          <h2 class="section-title">Résumés de la famille</h2>
+          <h2 class="section-title" id="familySummariesTitle">Résumés de la famille</h2>
           <span class="foyer-badge" id="syncStatusBadge">Local seulement</span>
         </div>
 
@@ -477,40 +531,123 @@
 
     <!-- ONGLET 2 : PARAMÈTRES -->
     <div id="viewSettings" style="display:none;">
-      <div class="card">
+      <div class="msg-box" id="msgBox" style="margin-bottom:14px;"></div>
+
+      <!-- ÉTAT ACTUEL DU GROUPE FAMILIAL -->
+      <div class="card" id="activeFamilyCard" style="display:none;">
         <div class="text-header">
-          <h2 class="section-title">Identification administrateur</h2>
-          <span class="foyer-badge" id="adminStatusBadge">Mode membre</span>
+          <h2 class="section-title">Groupe familial actif</h2>
+          <span class="foyer-badge live" id="roleBadge">Membre</span>
         </div>
-        <div id="adminLoggedOutBox">
-          <p class="sms-desc">
-            Saisissez votre code PIN administrateur pour gérer la synchronisation et les invitations.
-          </p>
-          <div class="add-person-row">
-            <input type="password" id="adminPinInput" class="field-input" placeholder="Code PIN administrateur..." maxlength="20" />
-            <button type="button" class="save-btn" onclick="window.loginAdmin()">S'identifier</button>
+        <div class="info-grid">
+          <div class="info-pill">
+            <span>Groupe familial</span>
+            <strong id="displayFamilyName">—</strong>
           </div>
-          <p class="admin-lock-note">Premier usage : le code saisi devient le PIN administrateur de cet appareil.</p>
+          <div class="info-pill">
+            <span>Code du foyer</span>
+            <strong id="displayFoyerCode">—</strong>
+          </div>
+          <div class="info-pill">
+            <span>Votre profil</span>
+            <strong id="displayMyName">—</strong>
+          </div>
+          <div class="info-pill">
+            <span>Chiffrement</span>
+            <strong id="displayCryptoStatus">Inactif</strong>
+          </div>
         </div>
-        <div id="adminLoggedInBox" style="display:none;">
-          <p class="sms-desc">Connecté en tant qu'administrateur du foyer.</p>
-          <div class="sms-actions">
-            <button type="button" class="secondary-btn" onclick="window.logoutAdmin()">Se déconnecter</button>
-            <button type="button" class="secondary-btn" onclick="window.resetAdminPin()">Changer le PIN</button>
+        <div class="sms-actions">
+          <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser le groupe</button>
+        </div>
+      </div>
+
+      <!-- OPTION A : CRÉER UN COMPTE ADMINISTRATEUR -->
+      <div class="card" id="createAdminCard">
+        <div class="text-header">
+          <h2 class="section-title">Créer un compte administrateur</h2>
+          <span class="foyer-badge">Nouveau groupe</span>
+        </div>
+        <p class="sms-desc">
+          Créez votre groupe familial et protégez les résumés partagés par un code de chiffrement.
+        </p>
+        <div class="form-stack">
+          <div>
+            <label class="field-label" for="createAdminName">Votre nom</label>
+            <input type="text" id="createAdminName" class="field-input" placeholder="Ex. Normand" maxlength="40" />
+          </div>
+          <div>
+            <label class="field-label" for="createFamilyName">Nom de votre groupe familial</label>
+            <input type="text" id="createFamilyName" class="field-input" placeholder="Ex. Famille Larose" maxlength="50" />
+          </div>
+          <div>
+            <label class="field-label" for="createCryptoCode">Code de chiffrement (et accès admin)</label>
+            <input type="password" id="createCryptoCode" class="field-input" placeholder="Choisissez un code secret..." maxlength="40" />
+          </div>
+          <div>
+            <button type="button" class="save-btn" style="width:100%;" onclick="window.createAdminAccount()">Créer le groupe administrateur</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
+      <!-- OPTION B : JOINDRE UNE FAMILLE EXISTANTE -->
+      <div class="card" id="joinFamilyCard">
+        <div class="text-header">
+          <h2 class="section-title">Joindre une famille déjà existante</h2>
+          <span class="foyer-badge">Membre</span>
+        </div>
+        <p class="sms-desc">
+          Entrez votre nom et collez le lien d'invitation reçu de l'administrateur de votre famille.
+        </p>
+        <div class="form-stack">
+          <div>
+            <label class="field-label" for="joinMemberName">Votre nom</label>
+            <input type="text" id="joinMemberName" class="field-input" placeholder="Ex. Marie" maxlength="40" />
+          </div>
+          <div>
+            <label class="field-label" for="joinInviteLinkInput">Lien reçu</label>
+            <input type="url" id="joinInviteLinkInput" class="field-input" placeholder="Collez ici le lien reçu par SMS..." />
+          </div>
+          <div>
+            <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre la famille</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONNEXION ADMIN SI DÉJÀ CRÉÉ -->
+      <div class="card" id="adminAuthCard" style="display:none;">
+        <div class="text-header">
+          <h2 class="section-title">Accès administrateur</h2>
+          <span class="foyer-badge" id="adminStatusBadge">Verrouillé</span>
+        </div>
+        <div id="adminLoggedOutBox">
+          <p class="sms-desc">
+            Entrez le code de chiffrement administrateur pour gérer la base Firebase et les invitations.
+          </p>
+          <div class="add-person-row">
+            <input type="password" id="adminPinInput" class="field-input" placeholder="Code de chiffrement..." maxlength="40" />
+            <button type="button" class="save-btn" onclick="window.loginAdmin()">Déverrouiller</button>
+          </div>
+        </div>
+        <div id="adminLoggedInBox" style="display:none;">
+          <p class="sms-desc">Session administrateur active sur cet appareil.</p>
+          <div class="sms-actions">
+            <button type="button" class="secondary-btn" onclick="window.logoutAdmin()">Verrouiller</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYNCHRONISATION FIREBASE -->
+      <div class="card" id="firebaseCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Synchronisation familiale (Firebase)</h2>
           <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
         </div>
         <p class="sms-desc">
-          Collez l'URL de votre base Firebase Realtime Database (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>) pour que les commentaires de chacun soient visibles sur tous les appareils connectés.
+          Collez l'URL de votre base Firebase Realtime Database (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>) pour synchroniser les résumés chiffrés sur tous les appareils du groupe.
         </p>
         <div id="syncLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
-          Identifiez-vous comme administrateur pour modifier l'URL de synchronisation.
+          Déverrouillez l'accès administrateur ci-dessus pour modifier l'URL Firebase.
         </div>
         <div id="syncControls" style="display:none;">
           <input type="url" id="firebaseUrlInput" class="field-input" placeholder="https://...-default-rtdb.firebaseio.com" />
@@ -521,16 +658,17 @@
         </div>
       </div>
 
-      <div class="card">
+      <!-- INVITATION PAR SMS -->
+      <div class="card" id="inviteCard" style="display:none;">
         <div class="text-header">
-          <h2 class="section-title">Inviter par SMS</h2>
+          <h2 class="section-title">Inviter un membre de la famille</h2>
           <span class="foyer-badge" id="inviteFoyerLabel">Foyer : —</span>
         </div>
         <p class="sms-desc">
-          Le SMS sert uniquement de porte d'entrée avec le code du foyer pour relier l'application installée sur un autre appareil.
+          Le lien d'invitation contient le groupe familial, la base de synchronisation et la clé de chiffrement.
         </p>
         <div id="inviteLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
-          Identifiez-vous comme administrateur ci-dessus pour générer ou envoyer une invitation.
+          Déverrouillez l'accès administrateur ci-dessus pour envoyer ou copier le lien d'invitation.
         </div>
         <div class="sms-actions" id="inviteControls" style="display:none;">
           <a id="smsInviteLink" class="sms-btn" href="#">Envoyer l'invitation par SMS</a>
@@ -538,14 +676,16 @@
         </div>
       </div>
 
+      <!-- MEMBRES DU FOYER -->
       <div class="card">
         <div class="text-header">
-          <h2 class="section-title">Membres du foyer</h2>
+          <h2 class="section-title">Membres du groupe</h2>
           <span class="saved-badge" id="membersCountBadge">1 membre</span>
         </div>
         <div class="people-row" id="settingsPeopleRow"></div>
       </div>
 
+      <!-- IMPORT EPUB -->
       <div class="card">
         <div class="import-row">
           <label class="file-label">
@@ -555,8 +695,6 @@
           <span class="status-text" id="statusText">Aucune brochure chargée</span>
         </div>
       </div>
-
-      <div class="msg-box" id="msgBox"></div>
     </div>
   </div>
 
@@ -579,7 +717,9 @@
     const STORAGE_KEY_PEOPLE = "tdj_people_v1";
     const STORAGE_KEY_ACTIVE = "tdj_active_person_v1";
     const STORAGE_KEY_FOYER = "tdj_foyer_code_v1";
-    const STORAGE_KEY_ADMIN_PIN = "tdj_admin_pin_v1";
+    const STORAGE_KEY_FAMILY_NAME = "tdj_family_name_v1";
+    const STORAGE_KEY_CRYPTO_CODE = "tdj_crypto_code_v1";
+    const STORAGE_KEY_ACCOUNT_ROLE = "tdj_account_role_v1"; // "admin" | "member" | ""
     const STORAGE_KEY_FB_URL = "tdj_firebase_db_url_v1";
 
     let currentDate = new Date();
@@ -589,6 +729,9 @@
     let activePerson = "Moi";
     let summaries = {};
     let foyerCode = "";
+    let familyName = "";
+    let cryptoCode = "";
+    let accountRole = ""; // "admin" | "member" | ""
     let firebaseUrl = "";
     let isAdminLoggedIn = false;
     let cloudTimer = null;
@@ -615,33 +758,157 @@
       }
     }
 
+    // --- CHIFFREMENT AES-GCM (Web Crypto API) ---
+    async function deriveAesKey(passphrase, saltStr) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(passphrase),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: enc.encode("tdj-famille-" + (saltStr || "default")),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptText(plainText) {
+      if (!cryptoCode || !window.crypto || !window.crypto.subtle) return plainText;
+      const key = await deriveAesKey(cryptoCode, foyerCode);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(plainText);
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+      const combined = new Uint8Array(iv.length + cipherBuf.byteLength);
+      combined.set(iv, 0);
+      combined.set(new Uint8Array(cipherBuf), iv.length);
+      let bin = "";
+      combined.forEach(b => { bin += String.fromCharCode(b); });
+      return "ENC:" + btoa(bin);
+    }
+
+    async function decryptText(storedText) {
+      if (typeof storedText !== "string" || !storedText.startsWith("ENC:")) return storedText;
+      if (!cryptoCode || !window.crypto || !window.crypto.subtle) return "🔒 Message chiffré";
+      try {
+        const bin = atob(storedText.slice(4));
+        const combined = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) combined[i] = bin.charCodeAt(i);
+        const iv = combined.slice(0, 12);
+        const data = combined.slice(12);
+        const key = await deriveAesKey(cryptoCode, foyerCode);
+        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        return new TextDecoder().decode(plainBuf);
+      } catch (e) {
+        return "🔒 Code de chiffrement invalide";
+      }
+    }
+
+    // --- ANALYSE D'UN LIEN D'INVITATION ---
+    function parseInvitationLink(rawUrlOrSearch) {
+      let queryString = "";
+      const raw = String(rawUrlOrSearch || "").trim();
+      if (!raw) return null;
+
+      if (raw.startsWith("?")) {
+        queryString = raw;
+      } else {
+        try {
+          const parsedUrl = new URL(raw);
+          queryString = parsedUrl.search;
+        } catch (e) {
+          const qIndex = raw.indexOf("?");
+          if (qIndex !== -1) queryString = raw.slice(qIndex);
+          else return null;
+        }
+      }
+
+      const params = new URLSearchParams(queryString);
+      const invitedFoyer = (params.get("foyer") || "").trim().toUpperCase();
+      const invitedGroup = (params.get("groupe") || "").trim();
+      const invitedCode = (params.get("code") || "").trim();
+      const invitedPeople = (params.get("membres") || "").trim();
+      const invitedDb = normalizeDbUrl(params.get("db") || "");
+
+      if (!invitedFoyer && !invitedDb) return null;
+      return {
+        foyer: invitedFoyer,
+        groupe: invitedGroup,
+        code: invitedCode,
+        membres: invitedPeople ? invitedPeople.split(",").map(s => s.trim()).filter(Boolean) : [],
+        db: /^https:\/\/[a-z0-9.-]+$/i.test(invitedDb) ? invitedDb : ""
+      };
+    }
+
+    function applyInvitationData(invite, memberName = "") {
+      if (!invite) return false;
+
+      if (invite.foyer) {
+        foyerCode = invite.foyer;
+        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      } else if (!foyerCode) {
+        foyerCode = generateFoyerCode();
+        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      }
+
+      if (invite.groupe) {
+        familyName = invite.groupe;
+        localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
+      }
+
+      if (invite.code) {
+        cryptoCode = invite.code;
+        localStorage.setItem(STORAGE_KEY_CRYPTO_CODE, cryptoCode);
+      }
+
+      if (invite.db) {
+        firebaseUrl = invite.db;
+        localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
+      }
+
+      if (invite.membres.length > 0) {
+        const cleaned = people.filter(p => p !== "Moi");
+        invite.membres.forEach(name => {
+          if (!cleaned.includes(name)) cleaned.push(name);
+        });
+        if (cleaned.length > 0) people = cleaned;
+      }
+
+      if (memberName) {
+        people = people.filter(p => p !== "Moi");
+        if (!people.includes(memberName)) people.push(memberName);
+        activePerson = memberName;
+      } else if (!people.includes(activePerson)) {
+        activePerson = people[0] || "Moi";
+      }
+
+      accountRole = "member";
+      isAdminLoggedIn = false;
+      localStorage.setItem(STORAGE_KEY_ACCOUNT_ROLE, accountRole);
+      savePeopleLocal();
+      return true;
+    }
+
     function checkUrlInvitation() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const invitedFoyer = (params.get("foyer") || "").trim().toUpperCase();
-        const invitedPeople = (params.get("membres") || "").trim();
-        const invitedDb = normalizeDbUrl(params.get("db") || "");
+        const invite = parseInvitationLink(window.location.search);
+        if (!invite) return;
 
-        if (!invitedFoyer && !invitedDb) return;
+        applyInvitationData(invite);
 
-        if (invitedFoyer) {
-          foyerCode = invitedFoyer;
-          localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
-        }
-        if (invitedDb && /^https:\/\/[a-z0-9.-]+$/i.test(invitedDb)) {
-          firebaseUrl = invitedDb;
-          localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
-        }
-        if (invitedPeople) {
-          invitedPeople.split(",").map(s => s.trim()).filter(Boolean).forEach(name => {
-            if (!people.includes(name)) people.push(name);
-          });
-          savePeopleLocal();
-        }
-
-        document.getElementById("joinTitle").textContent = `Invitation reçue — Foyer ${foyerCode}`;
+        const groupLabel = familyName ? `${familyName} (${foyerCode})` : foyerCode;
+        document.getElementById("joinTitle").textContent = `Invitation reçue — ${groupLabel}`;
         document.getElementById("joinSub").textContent =
-          "Cet appareil est relié au foyer. Les commentaires partagés se synchronisent automatiquement.";
+          "Cet appareil est relié au groupe familial. Sélectionnez ou ajoutez votre nom dans Paramètres.";
         document.getElementById("joinBanner").classList.add("show");
 
         if (window.history && window.history.replaceState) {
@@ -667,11 +934,18 @@
         }
       } catch (e) {}
 
-      foyerCode = localStorage.getItem(STORAGE_KEY_FOYER) || generateFoyerCode();
-      localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      foyerCode = localStorage.getItem(STORAGE_KEY_FOYER) || "";
+      familyName = localStorage.getItem(STORAGE_KEY_FAMILY_NAME) || "";
+      cryptoCode = localStorage.getItem(STORAGE_KEY_CRYPTO_CODE) || "";
+      accountRole = localStorage.getItem(STORAGE_KEY_ACCOUNT_ROLE) || "";
       firebaseUrl = normalizeDbUrl(localStorage.getItem(STORAGE_KEY_FB_URL) || "");
 
       checkUrlInvitation();
+
+      if (!foyerCode) {
+        foyerCode = generateFoyerCode();
+        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      }
 
       const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
       activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
@@ -692,6 +966,108 @@
       } catch (e) {}
     }
 
+    // --- CRÉATION ADMIN & ADHÉSION MEMBRE ---
+    window.createAdminAccount = async function() {
+      showMessage("");
+      const name = document.getElementById("createAdminName").value.trim();
+      const group = document.getElementById("createFamilyName").value.trim();
+      const code = document.getElementById("createCryptoCode").value.trim();
+
+      if (!name) {
+        showMessage("Veuillez entrer votre nom.");
+        return;
+      }
+      if (!group) {
+        showMessage("Veuillez entrer le nom de votre groupe familial.");
+        return;
+      }
+      if (code.length < 4) {
+        showMessage("Veuillez choisir un code de chiffrement d'au moins 4 caractères.");
+        return;
+      }
+
+      foyerCode = generateFoyerCode();
+      familyName = group;
+      cryptoCode = code;
+      accountRole = "admin";
+      isAdminLoggedIn = true;
+
+      people = [name];
+      activePerson = name;
+
+      localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
+      localStorage.setItem(STORAGE_KEY_CRYPTO_CODE, cryptoCode);
+      localStorage.setItem(STORAGE_KEY_ACCOUNT_ROLE, accountRole);
+      savePeopleLocal();
+
+      document.getElementById("createAdminName").value = "";
+      document.getElementById("createFamilyName").value = "";
+      document.getElementById("createCryptoCode").value = "";
+
+      if (firebaseUrl) {
+        await syncMembersToCloud();
+        startCloudPolling();
+      }
+
+      render();
+      showMessage(`Groupe « ${familyName} » créé avec succès. Vous êtes connecté en tant qu'administrateur.`, true);
+    };
+
+    window.joinExistingFamily = async function() {
+      showMessage("");
+      const memberName = document.getElementById("joinMemberName").value.trim();
+      const rawLink = document.getElementById("joinInviteLinkInput").value.trim();
+
+      if (!memberName) {
+        showMessage("Veuillez entrer votre nom.");
+        return;
+      }
+      if (!rawLink) {
+        showMessage("Veuillez coller le lien d'invitation reçu.");
+        return;
+      }
+
+      const invite = parseInvitationLink(rawLink);
+      if (!invite) {
+        showMessage("Le lien collé n'est pas un lien d'invitation familiale valide.");
+        return;
+      }
+
+      applyInvitationData(invite, memberName);
+
+      document.getElementById("joinMemberName").value = "";
+      document.getElementById("joinInviteLinkInput").value = "";
+
+      if (firebaseUrl) {
+        await syncMembersToCloud();
+        startCloudPolling();
+      }
+
+      render();
+      const label = familyName || foyerCode;
+      showMessage(`Bienvenue ${memberName} ! Vous avez rejoint le groupe « ${label} ».`, true);
+    };
+
+    window.leaveOrResetFamily = function() {
+      if (!window.confirm("Voulez-vous quitter ce groupe familial sur cet appareil ?")) return;
+      accountRole = "";
+      familyName = "";
+      cryptoCode = "";
+      isAdminLoggedIn = false;
+      foyerCode = generateFoyerCode();
+
+      localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
+      localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
+      localStorage.removeItem(STORAGE_KEY_CRYPTO_CODE);
+      localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+
+      clearInterval(cloudTimer);
+      render();
+      showMessage("Configuration du groupe réinitialisée sur cet appareil.", true);
+    };
+
+    // --- SYNCHRONISATION CLOUD ---
     function cloudEndpoint(path) {
       return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}/${path}.json`;
     }
@@ -704,6 +1080,13 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(people)
         });
+        if (familyName) {
+          await fetch(cloudEndpoint("familyName"), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(familyName)
+          });
+        }
       } catch (e) {}
     }
 
@@ -714,10 +1097,14 @@
         if (!recordOrNull) {
           await fetch(url, { method: "DELETE" });
         } else {
+          const encryptedPayload = {
+            text: await encryptText(recordOrNull.text),
+            time: recordOrNull.time
+          };
           await fetch(url, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(recordOrNull)
+            body: JSON.stringify(encryptedPayload)
           });
         }
       } catch (e) {}
@@ -732,20 +1119,22 @@
       }
 
       try {
-        const res = await fetch(cloudEndpoint("state"));
-        if (!res.ok) {
-          const [mRes, sRes] = await Promise.all([
-            fetch(cloudEndpoint("members")),
-            fetch(cloudEndpoint("summaries"))
-          ]);
-          const cloudMembers = mRes.ok ? await mRes.json() : null;
-          const cloudSummaries = sRes.ok ? await sRes.json() : null;
-          applyCloudPayload(cloudMembers, cloudSummaries);
-        } else {
-          const data = await res.json();
-          if (data) applyCloudPayload(data.members, data.summaries);
+        const [mRes, sRes, nRes] = await Promise.all([
+          fetch(cloudEndpoint("members")),
+          fetch(cloudEndpoint("summaries")),
+          fetch(cloudEndpoint("familyName"))
+        ]);
+        const cloudMembers = mRes.ok ? await mRes.json() : null;
+        const cloudSummaries = sRes.ok ? await sRes.json() : null;
+        const cloudFamilyName = nRes.ok ? await nRes.json() : null;
+
+        if (typeof cloudFamilyName === "string" && cloudFamilyName.trim() && cloudFamilyName !== familyName) {
+          familyName = cloudFamilyName.trim();
+          localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
         }
-        badge.textContent = `Synchro ${foyerCode}`;
+
+        await applyCloudPayload(cloudMembers, cloudSummaries);
+        badge.textContent = `Synchro ${familyName || foyerCode}`;
         badge.classList.add("live");
       } catch (e) {
         badge.textContent = "Hors ligne";
@@ -753,7 +1142,7 @@
       }
     };
 
-    function applyCloudPayload(cloudMembers, cloudSummaries) {
+    async function applyCloudPayload(cloudMembers, cloudSummaries) {
       let changed = false;
       if (Array.isArray(cloudMembers) && cloudMembers.length > 0) {
         cloudMembers.forEach(name => {
@@ -768,10 +1157,12 @@
           if (!dayMap || typeof dayMap !== "object") continue;
           if (!summaries[dateKey]) summaries[dateKey] = {};
           for (const [person, rec] of Object.entries(dayMap)) {
+            if (!rec || typeof rec !== "object") continue;
             if (!people.includes(person)) people.push(person);
+            const decryptedText = await decryptText(rec.text);
             const prev = summaries[dateKey][person];
-            if (!prev || prev.text !== rec.text || prev.time !== rec.time) {
-              summaries[dateKey][person] = rec;
+            if (!prev || prev.text !== decryptedText || prev.time !== rec.time) {
+              summaries[dateKey][person] = { text: decryptedText, time: rec.time || "" };
               changed = true;
             }
           }
@@ -797,22 +1188,44 @@
       const baseUrl = window.location.origin + window.location.pathname;
       const params = new URLSearchParams();
       params.set("foyer", foyerCode);
+      if (familyName) params.set("groupe", familyName);
+      if (cryptoCode) params.set("code", cryptoCode);
       if (people.length > 0) params.set("membres", people.join(","));
       if (firebaseUrl) params.set("db", firebaseUrl);
       return `${baseUrl}?${params.toString()}`;
     }
 
     function updateSmsLink() {
+      const label = familyName ? `${familyName} (${foyerCode})` : foyerCode;
       document.getElementById("foyerCodeBadge").textContent = `Foyer : ${foyerCode}`;
-      document.getElementById("inviteFoyerLabel").textContent = `Foyer : ${foyerCode}`;
+      document.getElementById("inviteFoyerLabel").textContent = label;
       const inviteUrl = buildInviteUrl();
-      const message = `Rejoins notre foyer ${foyerCode} pour lire le Texte du jour : ${inviteUrl}`;
+      const message = `Rejoins notre groupe familial « ${familyName || foyerCode} » pour lire le Texte du jour : ${inviteUrl}`;
       const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
       const sep = isApple ? "&" : "?";
       document.getElementById("smsInviteLink").setAttribute("href", `sms:${sep}body=${encodeURIComponent(message)}`);
     }
 
-    function renderAdminState() {
+    function renderSettingsAccountUI() {
+      const hasAccount = accountRole === "admin" || accountRole === "member";
+      const isAdmin = accountRole === "admin";
+
+      document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
+      document.getElementById("createAdminCard").style.display = hasAccount ? "none" : "block";
+      document.getElementById("joinFamilyCard").style.display = hasAccount ? "none" : "block";
+
+      document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
+      document.getElementById("firebaseCard").style.display = isAdmin ? "block" : "none";
+      document.getElementById("inviteCard").style.display = isAdmin ? "block" : "none";
+
+      if (hasAccount) {
+        document.getElementById("roleBadge").textContent = isAdmin ? "Administrateur" : "Membre";
+        document.getElementById("displayFamilyName").textContent = familyName || "Groupe familial";
+        document.getElementById("displayFoyerCode").textContent = foyerCode;
+        document.getElementById("displayMyName").textContent = activePerson;
+        document.getElementById("displayCryptoStatus").textContent = cryptoCode ? "Activé (AES-256)" : "Aucun";
+      }
+
       const badge = document.getElementById("adminStatusBadge");
       const loggedOutBox = document.getElementById("adminLoggedOutBox");
       const loggedInBox = document.getElementById("adminLoggedInBox");
@@ -824,8 +1237,8 @@
 
       if (urlInput && document.activeElement !== urlInput) urlInput.value = firebaseUrl;
 
-      if (isAdminLoggedIn) {
-        badge.textContent = "Administrateur";
+      if (isAdmin && isAdminLoggedIn) {
+        badge.textContent = "Déverrouillé";
         badge.classList.add("live");
         loggedOutBox.style.display = "none";
         loggedInBox.style.display = "block";
@@ -834,7 +1247,7 @@
         syncLockedNotice.style.display = "none";
         syncControls.style.display = "block";
       } else {
-        badge.textContent = "Mode membre";
+        badge.textContent = "Verrouillé";
         badge.classList.remove("live");
         loggedOutBox.style.display = "block";
         loggedInBox.style.display = "none";
@@ -860,32 +1273,18 @@
       const pin = input.value.trim();
       if (!pin) return;
 
-      const savedPin = localStorage.getItem(STORAGE_KEY_ADMIN_PIN);
-      if (!savedPin) {
-        localStorage.setItem(STORAGE_KEY_ADMIN_PIN, pin);
+      if (pin === cryptoCode) {
         isAdminLoggedIn = true;
         input.value = "";
-        renderAdminState();
-        showMessage("PIN administrateur enregistré.", true);
-        return;
-      }
-
-      if (pin === savedPin) {
-        isAdminLoggedIn = true;
-        input.value = "";
-        renderAdminState();
+        renderSettingsAccountUI();
       } else {
-        showMessage("Code PIN administrateur incorrect.");
+        showMessage("Code de chiffrement administrateur incorrect.");
       }
     };
 
-    window.logoutAdmin = function() { isAdminLoggedIn = false; renderAdminState(); };
-
-    window.resetAdminPin = function() {
-      if (!isAdminLoggedIn) return;
-      localStorage.removeItem(STORAGE_KEY_ADMIN_PIN);
+    window.logoutAdmin = function() {
       isAdminLoggedIn = false;
-      renderAdminState();
+      renderSettingsAccountUI();
     };
 
     window.saveFirebaseUrl = async function() {
@@ -1041,7 +1440,11 @@
     }
 
     function renderPeople() {
-      document.getElementById("activePersonLabel").textContent = `Actif : ${activePerson}`;
+      const titleEl = document.getElementById("familySummariesTitle");
+      if (titleEl) {
+        titleEl.textContent = familyName ? `Résumés — ${familyName}` : "Résumés de la famille";
+      }
+
       document.getElementById("membersCountBadge").textContent = `${people.length} membre${people.length > 1 ? "s" : ""}`;
 
       document.getElementById("mainPeopleRow").innerHTML = people.map(name => {
@@ -1117,7 +1520,7 @@
 
       renderPeople();
       renderSummaries();
-      renderAdminState();
+      renderSettingsAccountUI();
     }
 
     window.moveDay = function(delta) { currentDate.setDate(currentDate.getDate() + delta); render(); };
