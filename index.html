@@ -37,10 +37,7 @@
       line-height: 1.6;
     }
 
-    .wrap {
-      max-width: 700px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 700px; margin: 0 auto; }
 
     .tabs {
       display: grid;
@@ -103,11 +100,7 @@
 
     .arrow-btn:active { transform: scale(0.96); background: #ece8de; }
 
-    .date-center {
-      text-align: center;
-      flex: 1;
-      min-width: 0;
-    }
+    .date-center { text-align: center; flex: 1; min-width: 0; }
 
     .date-tag {
       font-size: 0.78rem;
@@ -117,12 +110,7 @@
       color: var(--primary);
     }
 
-    .date-full {
-      font-size: 1.15rem;
-      font-weight: 700;
-      text-transform: capitalize;
-      margin-top: 2px;
-    }
+    .date-full { font-size: 1.15rem; font-weight: 700; text-transform: capitalize; margin-top: 2px; }
 
     .today-link {
       margin-top: 4px;
@@ -153,12 +141,7 @@
       font-weight: 700;
     }
 
-    .people-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .people-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 
     .person-pill {
       display: inline-flex;
@@ -169,10 +152,7 @@
       overflow: hidden;
     }
 
-    .person-pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
+    .person-pill.active { background: var(--primary); border-color: var(--primary); }
 
     .person-btn {
       background: none;
@@ -198,12 +178,9 @@
 
     .person-pill.active .person-del { color: rgba(255, 255, 255, 0.85); }
 
-    .add-person-row {
-      display: flex;
-      gap: 8px;
-    }
+    .add-person-row { display: flex; gap: 8px; }
 
-    .field-input {
+    .field-input, .field-textarea {
       flex: 1;
       width: 100%;
       font-family: inherit;
@@ -216,10 +193,9 @@
       outline: none;
     }
 
-    .field-input:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-    }
+    .field-textarea { min-height: 82px; resize: vertical; font-size: 0.86rem; }
+
+    .field-input:focus, .field-textarea:focus { border-color: var(--primary); background: #ffffff; }
 
     .add-person-btn {
       padding: 11px 15px;
@@ -307,20 +283,10 @@
 
     .save-btn:active { transform: scale(0.97); background: var(--primary-hover); }
 
-    .saved-badge {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
+    .saved-badge { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
     .saved-badge.done { color: var(--primary); }
 
-    .summaries-list {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .summaries-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 
     .summary-item {
       padding: 11px 14px;
@@ -348,17 +314,15 @@
       border-radius: 999px;
     }
 
-    .sms-desc {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin: 0 0 12px;
+    .foyer-badge.live {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #b7d7ca;
     }
 
-    .sms-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .sms-desc { font-size: 0.88rem; color: var(--muted); margin: 0 0 12px; }
+
+    .sms-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
     .sms-btn {
       display: inline-flex;
@@ -399,7 +363,6 @@
     }
 
     .join-banner.show { display: block; }
-
     .join-title { font-weight: 700; color: var(--sms-text); margin: 0 0 4px; font-size: 0.98rem; }
     .join-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--text); }
 
@@ -456,12 +419,13 @@
       color: #8f2424;
     }
     .msg-box.show { display: block; }
-
-    .admin-lock-note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 8px 0 0;
+    .msg-box.ok {
+      background: var(--primary-light);
+      border-color: #b7d7ca;
+      color: var(--primary);
     }
+
+    .admin-lock-note { font-size: 0.82rem; color: var(--muted); margin: 8px 0 0; }
   </style>
 </head>
 <body>
@@ -472,13 +436,12 @@
       <button type="button" class="secondary-btn" style="padding:7px 12px; font-size:0.82rem;" onclick="window.dismissJoinBanner()">Compris</button>
     </div>
 
-    <!-- Onglets -->
     <div class="tabs" role="tablist">
       <button type="button" class="tab-btn active" id="tabMainBtn" onclick="window.switchTab('main')">Lecture</button>
       <button type="button" class="tab-btn" id="tabSettingsBtn" onclick="window.switchTab('settings')">Paramètres</button>
     </div>
 
-    <!-- ONGLET 1 : PAGE PRINCIPALE -->
+    <!-- ONGLET 1 : LECTURE -->
     <div id="viewMain">
       <div class="card date-bar">
         <button type="button" class="arrow-btn" title="Jour précédent" onclick="window.moveDay(-1)">◀</button>
@@ -503,8 +466,8 @@
 
       <div class="card">
         <div class="text-header">
-          <h2 class="section-title">Résumé en une phrase</h2>
-          <span class="saved-badge" id="activePersonLabel">Actif : —</span>
+          <h2 class="section-title">Résumés de la famille</h2>
+          <span class="foyer-badge" id="syncStatusBadge">Local seulement</span>
         </div>
 
         <div class="people-row" id="mainPeopleRow"></div>
@@ -527,7 +490,7 @@
       </div>
     </div>
 
-    <!-- ONGLET 2 : PARAMÈTRES (ADMIN, INVITATION SMS, MEMBRES, EPUB) -->
+    <!-- ONGLET 2 : PARAMÈTRES -->
     <div id="viewSettings" style="display:none;">
       <div class="card">
         <div class="text-header">
@@ -536,7 +499,7 @@
         </div>
         <div id="adminLoggedOutBox">
           <p class="sms-desc">
-            Définissez ou saisissez un code PIN administrateur pour gérer les membres et envoyer les invitations.
+            Saisissez votre code PIN administrateur pour gérer les membres, la synchro et les invitations.
           </p>
           <div class="add-person-row">
             <input type="password" id="adminPinInput" class="field-input" placeholder="Code PIN administrateur..." maxlength="20" />
@@ -555,11 +518,31 @@
 
       <div class="card">
         <div class="text-header">
-          <h2 class="section-title">Inviter par SMS</h2>
+          <h2 class="section-title">Synchronisation familiale (Firebase)</h2>
           <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
         </div>
         <p class="sms-desc">
-          Le SMS sert de porte d'entrée avec le code du foyer pour ouvrir l'application sur un autre appareil.
+          Collez l'URL de votre base Firebase Realtime Database (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>) pour que les commentaires de chacun soient visibles sur tous les appareils connectés.
+        </p>
+        <div id="syncLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
+          Identifiez-vous comme administrateur pour modifier l'URL de synchronisation.
+        </div>
+        <div id="syncControls" style="display:none;">
+          <input type="url" id="firebaseUrlInput" class="field-input" placeholder="https://...-default-rtdb.firebaseio.com" />
+          <div class="sms-actions">
+            <button type="button" class="save-btn" onclick="window.saveFirebaseUrl()">Activer la synchro</button>
+            <button type="button" class="secondary-btn" onclick="window.pullFromCloud()">Actualiser maintenant</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="text-header">
+          <h2 class="section-title">Inviter par SMS</h2>
+          <span class="foyer-badge" id="inviteFoyerLabel">Foyer : —</span>
+        </div>
+        <p class="sms-desc">
+          Le SMS sert uniquement de porte d'entrée avec le code du foyer pour relier l'application installée sur un autre appareil.
         </p>
         <div id="inviteLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
           Identifiez-vous comme administrateur ci-dessus pour générer ou envoyer une invitation.
@@ -597,8 +580,9 @@
           </label>
           <span class="status-text" id="statusText">Aucune brochure chargée</span>
         </div>
-        <div class="msg-box" id="msgBox"></div>
       </div>
+
+      <div class="msg-box" id="msgBox"></div>
     </div>
   </div>
 
@@ -622,6 +606,7 @@
     const STORAGE_KEY_ACTIVE = "tdj_active_person_v1";
     const STORAGE_KEY_FOYER = "tdj_foyer_code_v1";
     const STORAGE_KEY_ADMIN_PIN = "tdj_admin_pin_v1";
+    const STORAGE_KEY_FB_URL = "tdj_firebase_db_url_v1";
 
     let currentDate = new Date();
     let fontSize = Number(localStorage.getItem(STORAGE_KEY_FONT)) || 17;
@@ -630,7 +615,9 @@
     let activePerson = "Moi";
     let summaries = {};
     let foyerCode = "";
+    let firebaseUrl = "";
     let isAdminLoggedIn = false;
+    let cloudTimer = null;
 
     function generateFoyerCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -639,26 +626,48 @@
       return code;
     }
 
+    function normalizeDbUrl(url) {
+      return String(url || "").trim().replace(/\/+$/, "");
+    }
+
+    function showMessage(msg, isOk = false) {
+      const box = document.getElementById("msgBox");
+      if (!msg) {
+        box.className = "msg-box";
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.className = "msg-box show" + (isOk ? " ok" : "");
+      }
+    }
+
     function checkUrlInvitation() {
       try {
         const params = new URLSearchParams(window.location.search);
         const invitedFoyer = (params.get("foyer") || "").trim().toUpperCase();
         const invitedPeople = (params.get("membres") || "").trim();
-        if (!invitedFoyer) return;
+        const invitedDb = normalizeDbUrl(params.get("db") || "");
 
-        foyerCode = invitedFoyer;
-        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+        if (!invitedFoyer && !invitedDb) return;
 
+        if (invitedFoyer) {
+          foyerCode = invitedFoyer;
+          localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+        }
+        if (invitedDb && /^https:\/\/[a-z0-9.-]+$/i.test(invitedDb)) {
+          firebaseUrl = invitedDb;
+          localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
+        }
         if (invitedPeople) {
           invitedPeople.split(",").map(s => s.trim()).filter(Boolean).forEach(name => {
             if (!people.includes(name)) people.push(name);
           });
-          savePeople();
+          savePeopleLocal();
         }
 
         document.getElementById("joinTitle").textContent = `Invitation reçue — Foyer ${foyerCode}`;
         document.getElementById("joinSub").textContent =
-          "Cet appareil est relié au code du foyer. Importez le fichier EPUB une fois dans Paramètres si besoin.";
+          "Cet appareil est relié au foyer. Les commentaires partagés se synchronisent automatiquement.";
         document.getElementById("joinBanner").classList.add("show");
 
         if (window.history && window.history.replaceState) {
@@ -684,9 +693,9 @@
         }
       } catch (e) {}
 
-      const savedFoyer = localStorage.getItem(STORAGE_KEY_FOYER);
-      foyerCode = savedFoyer || generateFoyerCode();
+      foyerCode = localStorage.getItem(STORAGE_KEY_FOYER) || generateFoyerCode();
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+      firebaseUrl = normalizeDbUrl(localStorage.getItem(STORAGE_KEY_FB_URL) || "");
 
       checkUrlInvitation();
 
@@ -702,11 +711,113 @@
       } catch (e) { summaries = {}; }
     }
 
-    function savePeople() {
+    function savePeopleLocal() {
       try {
         localStorage.setItem(STORAGE_KEY_PEOPLE, JSON.stringify(people));
         localStorage.setItem(STORAGE_KEY_ACTIVE, activePerson);
       } catch (e) {}
+    }
+
+    function cloudEndpoint(path) {
+      return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}/${path}.json`;
+    }
+
+    async function syncMembersToCloud() {
+      if (!firebaseUrl) return;
+      try {
+        await fetch(cloudEndpoint("members"), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(people)
+        });
+      } catch (e) {}
+    }
+
+    async function syncDaySummaryToCloud(dateKey, personName, recordOrNull) {
+      if (!firebaseUrl) return;
+      try {
+        const url = cloudEndpoint(`summaries/${dateKey}/${encodeURIComponent(personName)}`);
+        if (!recordOrNull) {
+          await fetch(url, { method: "DELETE" });
+        } else {
+          await fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(recordOrNull)
+          });
+        }
+      } catch (e) {}
+    }
+
+    window.pullFromCloud = async function() {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!firebaseUrl) {
+        badge.textContent = "Local seulement";
+        badge.classList.remove("live");
+        return;
+      }
+
+      try {
+        const res = await fetch(cloudEndpoint("state"));
+        if (!res.ok) {
+          // Lecture séparée si /state n'existe pas encore
+          const [mRes, sRes] = await Promise.all([
+            fetch(cloudEndpoint("members")),
+            fetch(cloudEndpoint("summaries"))
+          ]);
+          const cloudMembers = mRes.ok ? await mRes.json() : null;
+          const cloudSummaries = sRes.ok ? await sRes.json() : null;
+          applyCloudPayload(cloudMembers, cloudSummaries);
+        } else {
+          const data = await res.json();
+          if (data) applyCloudPayload(data.members, data.summaries);
+        }
+        badge.textContent = `Synchro ${foyerCode}`;
+        badge.classList.add("live");
+      } catch (e) {
+        badge.textContent = "Hors ligne";
+        badge.classList.remove("live");
+      }
+    };
+
+    function applyCloudPayload(cloudMembers, cloudSummaries) {
+      let changed = false;
+      if (Array.isArray(cloudMembers) && cloudMembers.length > 0) {
+        cloudMembers.forEach(name => {
+          if (typeof name === "string" && name.trim() && !people.includes(name.trim())) {
+            people.push(name.trim());
+            changed = true;
+          }
+        });
+      }
+      if (cloudSummaries && typeof cloudSummaries === "object") {
+        for (const [dateKey, dayMap] of Object.entries(cloudSummaries)) {
+          if (!dayMap || typeof dayMap !== "object") continue;
+          if (!summaries[dateKey]) summaries[dateKey] = {};
+          for (const [person, rec] of Object.entries(dayMap)) {
+            if (!people.includes(person)) people.push(person);
+            const prev = summaries[dateKey][person];
+            if (!prev || prev.text !== rec.text || prev.time !== rec.time) {
+              summaries[dateKey][person] = rec;
+              changed = true;
+            }
+          }
+        }
+      }
+      if (changed) {
+        savePeopleLocal();
+        try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
+        render();
+      }
+    }
+
+    function startCloudPolling() {
+      clearInterval(cloudTimer);
+      if (!firebaseUrl) return;
+      window.pullFromCloud();
+      cloudTimer = setInterval(() => {
+        if (document.visibilityState === "visible") window.pullFromCloud();
+      }, 12000);
     }
 
     function buildInviteUrl() {
@@ -714,11 +825,13 @@
       const params = new URLSearchParams();
       params.set("foyer", foyerCode);
       if (people.length > 0) params.set("membres", people.join(","));
+      if (firebaseUrl) params.set("db", firebaseUrl);
       return `${baseUrl}?${params.toString()}`;
     }
 
     function updateSmsLink() {
       document.getElementById("foyerCodeBadge").textContent = `Foyer : ${foyerCode}`;
+      document.getElementById("inviteFoyerLabel").textContent = `Foyer : ${foyerCode}`;
       const inviteUrl = buildInviteUrl();
       const message = `Rejoins notre foyer ${foyerCode} pour lire le Texte du jour : ${inviteUrl}`;
       const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
@@ -730,21 +843,34 @@
       const badge = document.getElementById("adminStatusBadge");
       const loggedOutBox = document.getElementById("adminLoggedOutBox");
       const loggedInBox = document.getElementById("adminLoggedInBox");
-      const lockedNotice = document.getElementById("inviteLockedNotice");
+      const inviteLockedNotice = document.getElementById("inviteLockedNotice");
       const inviteControls = document.getElementById("inviteControls");
+      const syncLockedNotice = document.getElementById("syncLockedNotice");
+      const syncControls = document.getElementById("syncControls");
+      const urlInput = document.getElementById("firebaseUrlInput");
+
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = firebaseUrl;
+      }
 
       if (isAdminLoggedIn) {
         badge.textContent = "Administrateur";
+        badge.classList.add("live");
         loggedOutBox.style.display = "none";
         loggedInBox.style.display = "block";
-        lockedNotice.style.display = "none";
+        inviteLockedNotice.style.display = "none";
         inviteControls.style.display = "flex";
+        syncLockedNotice.style.display = "none";
+        syncControls.style.display = "block";
       } else {
         badge.textContent = "Mode membre";
+        badge.classList.remove("live");
         loggedOutBox.style.display = "block";
         loggedInBox.style.display = "none";
-        lockedNotice.style.display = "block";
+        inviteLockedNotice.style.display = "block";
         inviteControls.style.display = "none";
+        syncLockedNotice.style.display = "block";
+        syncControls.style.display = "none";
       }
       updateSmsLink();
     }
@@ -758,6 +884,7 @@
     };
 
     window.loginAdmin = function() {
+      showMessage("");
       const input = document.getElementById("adminPinInput");
       const pin = input.value.trim();
       if (!pin) return;
@@ -768,6 +895,7 @@
         isAdminLoggedIn = true;
         input.value = "";
         renderAdminState();
+        showMessage("PIN administrateur enregistré.", true);
         return;
       }
 
@@ -776,20 +904,33 @@
         input.value = "";
         renderAdminState();
       } else {
-        showError("Code PIN administrateur incorrect.");
+        showMessage("Code PIN administrateur incorrect.");
       }
     };
 
-    window.logoutAdmin = function() {
-      isAdminLoggedIn = false;
-      renderAdminState();
-    };
+    window.logoutAdmin = function() { isAdminLoggedIn = false; renderAdminState(); };
 
     window.resetAdminPin = function() {
       if (!isAdminLoggedIn) return;
       localStorage.removeItem(STORAGE_KEY_ADMIN_PIN);
       isAdminLoggedIn = false;
       renderAdminState();
+    };
+
+    window.saveFirebaseUrl = async function() {
+      if (!isAdminLoggedIn) return;
+      showMessage("");
+      const clean = normalizeDbUrl(document.getElementById("firebaseUrlInput").value);
+      if (!/^https:\/\/[a-z0-9.-]+$/i.test(clean)) {
+        showMessage("Entrez une URL Firebase valide (ex. https://mon-projet-default-rtdb.firebaseio.com).");
+        return;
+      }
+      firebaseUrl = clean;
+      localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
+      await syncMembersToCloud();
+      startCloudPolling();
+      updateSmsLink();
+      showMessage("Synchronisation familiale activée.", true);
     };
 
     window.copyInviteLink = async function() {
@@ -805,9 +946,7 @@
       }
     };
 
-    window.dismissJoinBanner = function() {
-      document.getElementById("joinBanner").classList.remove("show");
-    };
+    window.dismissJoinBanner = function() { document.getElementById("joinBanner").classList.remove("show"); };
 
     function formatDateFr(d) {
       const dayName = DAYS_FR[d.getDay()];
@@ -832,17 +971,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    function showError(msg) {
-      const box = document.getElementById("msgBox");
-      if (!msg) {
-        box.classList.remove("show");
-        box.textContent = "";
-      } else {
-        box.textContent = msg;
-        box.classList.add("show");
-      }
-    }
-
     async function extractXhtmlFromEpub(buffer) {
       const view = new DataView(buffer);
       const bytes = new Uint8Array(buffer);
@@ -850,10 +978,7 @@
 
       let eocd = -1;
       for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
-        if (view.getUint32(i, true) === 0x06054b50) {
-          eocd = i;
-          break;
-        }
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       }
       if (eocd === -1) throw new Error("Fichier EPUB/ZIP invalide.");
 
@@ -900,17 +1025,14 @@
       return files;
     }
 
-    function normalizeSpace(s) {
-      return (s || "").replace(/[\u00a0\u202f\u2009]/g, " ").replace(/\s+/g, " ").trim();
-    }
+    function normalizeSpace(s) { return (s || "").replace(/[\u00a0\u202f\u2009]/g, " ").replace(/\s+/g, " ").trim(); }
 
     function matchDateHeader(text) {
       const clean = normalizeSpace(text);
       const m = clean.match(/^(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2})\s*(?:er|re|ère)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre)(?:\s+20\d{2})?$/i);
       if (!m) return null;
       const month = MONTH_MAP[m[2].toLowerCase()];
-      if (!month) return null;
-      return `${month}-${m[1].padStart(2, "0")}`;
+      return month ? `${month}-${m[1].padStart(2, "0")}` : null;
     }
 
     function parseEntries(htmlList) {
@@ -919,24 +1041,15 @@
       for (const html of htmlList) {
         const doc = parser.parseFromString(html, "text/html");
         if (!doc || !doc.body) continue;
-
         const blocks = Array.from(doc.body.querySelectorAll("h1, h2, h3, h4, p, li, div"))
           .filter(el => el.tagName !== "DIV" || !el.querySelector("h1, h2, h3, h4, p, li, div"));
-
         let key = null, verse = "", bodyParts = [], ref = "";
-        const flush = () => {
-          if (key && (verse || bodyParts.length)) map[key] = { verse, body: bodyParts.join("\n\n"), ref };
-        };
-
+        const flush = () => { if (key && (verse || bodyParts.length)) map[key] = { verse, body: bodyParts.join("\n\n"), ref }; };
         for (const el of blocks) {
           const t = normalizeSpace(el.textContent);
           if (!t) continue;
           const k = matchDateHeader(t);
-          if (k) {
-            flush();
-            key = k; verse = ""; bodyParts = []; ref = "";
-            continue;
-          }
+          if (k) { flush(); key = k; verse = ""; bodyParts = []; ref = ""; continue; }
           if (!key) continue;
           if (!verse) {
             verse = t;
@@ -985,7 +1098,10 @@
       const input = document.getElementById("summaryInput");
       const badge = document.getElementById("savedBadge");
 
-      input.value = activeSaved ? activeSaved.text : "";
+      if (document.activeElement !== input) {
+        input.value = activeSaved ? activeSaved.text : "";
+      }
+
       if (activeSaved && activeSaved.text) {
         badge.textContent = `Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
         badge.className = "saved-badge done";
@@ -994,7 +1110,10 @@
         badge.className = "saved-badge";
       }
 
-      document.getElementById("summariesList").innerHTML = people.map(name => {
+      const extraNames = Object.keys(dayMap).filter(n => !people.includes(n));
+      const allNames = [...people, ...extraNames];
+
+      document.getElementById("summariesList").innerHTML = allNames.map(name => {
         const rec = dayMap[name];
         const safe = escapeHtml(name);
         if (rec && rec.text) {
@@ -1016,13 +1135,8 @@
 
       const count = Object.keys(entries).length;
       const status = document.getElementById("statusText");
-      if (count > 0) {
-        status.textContent = `${count} jours prêts`;
-        status.className = "status-text ok";
-      } else {
-        status.textContent = "Aucune brochure chargée";
-        status.className = "status-text";
-      }
+      status.textContent = count > 0 ? `${count} jours prêts` : "Aucune brochure chargée";
+      status.className = count > 0 ? "status-text ok" : "status-text";
 
       const area = document.getElementById("scriptureArea");
       const entry = entries[monthDayKey(currentDate)];
@@ -1044,44 +1158,49 @@
       localStorage.setItem(STORAGE_KEY_FONT, String(fontSize));
       render();
     };
-    window.addPerson = function() {
+    window.addPerson = async function() {
       const input = document.getElementById("newPersonInput");
       const name = input.value.trim();
       if (!name) return;
       if (!people.includes(name)) people.push(name);
       activePerson = name;
       input.value = "";
-      savePeople();
+      savePeopleLocal();
       render();
+      await syncMembersToCloud();
     };
-    window.selectPerson = function(name) { activePerson = name; savePeople(); render(); };
-    window.removePerson = function(name) {
+    window.selectPerson = function(name) { activePerson = name; savePeopleLocal(); render(); };
+    window.removePerson = async function(name) {
       if (people.length <= 1) return;
       people = people.filter(p => p !== name);
       if (activePerson === name) activePerson = people[0];
-      savePeople();
+      savePeopleLocal();
       render();
+      await syncMembersToCloud();
     };
-    window.saveSummary = function() {
+    window.saveSummary = async function() {
       const text = document.getElementById("summaryInput").value.trim();
       const dateKey = localKey(currentDate);
       if (!summaries[dateKey]) summaries[dateKey] = {};
+      let record = null;
       if (!text) {
         delete summaries[dateKey][activePerson];
       } else {
         const now = new Date();
-        summaries[dateKey][activePerson] = {
+        record = {
           text,
           time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
         };
+        summaries[dateKey][activePerson] = record;
       }
       try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
       renderSummaries();
+      await syncDaySummaryToCloud(dateKey, activePerson, record);
     };
     window.importEpub = async function(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      showError("");
+      showMessage("");
       try {
         const htmlFiles = await extractXhtmlFromEpub(await file.arrayBuffer());
         const parsed = parseEntries(htmlFiles);
@@ -1089,8 +1208,9 @@
         entries = parsed;
         try { localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries)); } catch (e) {}
         render();
+        showMessage("Brochure chargée en local.", true);
       } catch (err) {
-        showError(err.message || "Impossible de lire ce fichier EPUB.");
+        showMessage(err.message || "Impossible de lire ce fichier EPUB.");
       } finally {
         input.value = "";
       }
@@ -1098,6 +1218,7 @@
 
     loadSavedData();
     render();
+    startCloudPolling();
   </script>
 </body>
 </html>
