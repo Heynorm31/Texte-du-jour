@@ -463,8 +463,6 @@
       color: var(--text);
       font-size: 0.95rem;
     }
-
-    .admin-lock-note { font-size: 0.82rem; color: var(--muted); margin: 8px 0 0; }
   </style>
 </head>
 <body>
@@ -597,7 +595,7 @@
           <span class="foyer-badge">Membre</span>
         </div>
         <p class="sms-desc">
-          Entrez votre nom et collez le lien d'invitation reçu de l'administrateur de votre famille.
+          Ajoutez votre nom, collez le lien reçu et publiez optionnellement votre premier commentaire pour tous les membres.
         </p>
         <div class="form-stack">
           <div>
@@ -609,7 +607,11 @@
             <input type="url" id="joinInviteLinkInput" class="field-input" placeholder="Collez ici le lien reçu par SMS..." />
           </div>
           <div>
-            <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre la famille</button>
+            <label class="field-label" for="joinFirstComment">Votre commentaire (optionnel)</label>
+            <input type="text" id="joinFirstComment" class="field-input" placeholder="Écris ton résumé ou commentaire du jour..." maxlength="180" />
+          </div>
+          <div>
+            <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre et publier</button>
           </div>
         </div>
       </div>
@@ -719,7 +721,7 @@
     const STORAGE_KEY_FOYER = "tdj_foyer_code_v1";
     const STORAGE_KEY_FAMILY_NAME = "tdj_family_name_v1";
     const STORAGE_KEY_CRYPTO_CODE = "tdj_crypto_code_v1";
-    const STORAGE_KEY_ACCOUNT_ROLE = "tdj_account_role_v1"; // "admin" | "member" | ""
+    const STORAGE_KEY_ACCOUNT_ROLE = "tdj_account_role_v1";
     const STORAGE_KEY_FB_URL = "tdj_firebase_db_url_v1";
 
     let currentDate = new Date();
@@ -731,7 +733,7 @@
     let foyerCode = "";
     let familyName = "";
     let cryptoCode = "";
-    let accountRole = ""; // "admin" | "member" | ""
+    let accountRole = "";
     let firebaseUrl = "";
     let isAdminLoggedIn = false;
     let cloudTimer = null;
@@ -973,18 +975,9 @@
       const group = document.getElementById("createFamilyName").value.trim();
       const code = document.getElementById("createCryptoCode").value.trim();
 
-      if (!name) {
-        showMessage("Veuillez entrer votre nom.");
-        return;
-      }
-      if (!group) {
-        showMessage("Veuillez entrer le nom de votre groupe familial.");
-        return;
-      }
-      if (code.length < 4) {
-        showMessage("Veuillez choisir un code de chiffrement d'au moins 4 caractères.");
-        return;
-      }
+      if (!name) { showMessage("Veuillez entrer votre nom."); return; }
+      if (!group) { showMessage("Veuillez entrer le nom de votre groupe familial."); return; }
+      if (code.length < 4) { showMessage("Veuillez choisir un code de chiffrement d'au moins 4 caractères."); return; }
 
       foyerCode = generateFoyerCode();
       familyName = group;
@@ -1006,7 +999,14 @@
       document.getElementById("createCryptoCode").value = "";
 
       if (firebaseUrl) {
-        await syncMembersToCloud();
+        await syncMemberToCloud(name);
+        if (familyName) {
+          await fetch(cloudEndpoint("familyName"), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(familyName)
+          });
+        }
         startCloudPolling();
       }
 
@@ -1018,35 +1018,46 @@
       showMessage("");
       const memberName = document.getElementById("joinMemberName").value.trim();
       const rawLink = document.getElementById("joinInviteLinkInput").value.trim();
+      const firstComment = document.getElementById("joinFirstComment").value.trim();
 
-      if (!memberName) {
-        showMessage("Veuillez entrer votre nom.");
-        return;
-      }
-      if (!rawLink) {
-        showMessage("Veuillez coller le lien d'invitation reçu.");
-        return;
-      }
+      if (!memberName) { showMessage("Veuillez entrer votre nom."); return; }
+      if (!rawLink) { showMessage("Veuillez coller le lien d'invitation reçu."); return; }
 
       const invite = parseInvitationLink(rawLink);
-      if (!invite) {
-        showMessage("Le lien collé n'est pas un lien d'invitation familiale valide.");
-        return;
-      }
+      if (!invite) { showMessage("Le lien collé n'est pas un lien d'invitation familiale valide."); return; }
 
       applyInvitationData(invite, memberName);
 
       document.getElementById("joinMemberName").value = "";
       document.getElementById("joinInviteLinkInput").value = "";
+      document.getElementById("joinFirstComment").value = "";
 
       if (firebaseUrl) {
-        await syncMembersToCloud();
+        await syncMemberToCloud(memberName);
+        if (firstComment) {
+          const dateKey = localKey(currentDate);
+          const now = new Date();
+          const record = {
+            text: firstComment,
+            time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+          };
+          if (!summaries[dateKey]) summaries[dateKey] = {};
+          summaries[dateKey][memberName] = record;
+          try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
+          await syncDaySummaryToCloud(dateKey, memberName, record);
+        }
+        await window.pullFromCloud();
         startCloudPolling();
       }
 
       render();
       const label = familyName || foyerCode;
-      showMessage(`Bienvenue ${memberName} ! Vous avez rejoint le groupe « ${label} ».`, true);
+      showMessage(
+        firstComment
+          ? `Bienvenue ${memberName} ! Vous avez rejoint « ${label} » et votre commentaire a été synchronisé.`
+          : `Bienvenue ${memberName} ! Vous avez rejoint le groupe « ${label} ».`,
+        true
+      );
     };
 
     window.leaveOrResetFamily = function() {
@@ -1067,26 +1078,28 @@
       showMessage("Configuration du groupe réinitialisée sur cet appareil.", true);
     };
 
-    // --- SYNCHRONISATION CLOUD ---
+    // --- SYNCHRONISATION CLOUD (PAR CLÉ MEMBRE POUR ÉVITER L'ÉCRASEMENT) ---
     function cloudEndpoint(path) {
       return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}/${path}.json`;
     }
 
-    async function syncMembersToCloud() {
-      if (!firebaseUrl) return;
+    async function syncMemberToCloud(memberName) {
+      if (!firebaseUrl || !memberName) return;
       try {
-        await fetch(cloudEndpoint("members"), {
+        await fetch(cloudEndpoint(`members/${encodeURIComponent(memberName)}`), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(people)
+          body: JSON.stringify({ name: memberName, joinedAt: Date.now() })
         });
-        if (familyName) {
-          await fetch(cloudEndpoint("familyName"), {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(familyName)
-          });
-        }
+      } catch (e) {}
+    }
+
+    async function removeMemberFromCloud(memberName) {
+      if (!firebaseUrl || !memberName) return;
+      try {
+        await fetch(cloudEndpoint(`members/${encodeURIComponent(memberName)}`), {
+          method: "DELETE"
+        });
       } catch (e) {}
     }
 
@@ -1144,21 +1157,34 @@
 
     async function applyCloudPayload(cloudMembers, cloudSummaries) {
       let changed = false;
-      if (Array.isArray(cloudMembers) && cloudMembers.length > 0) {
+
+      if (Array.isArray(cloudMembers)) {
         cloudMembers.forEach(name => {
           if (typeof name === "string" && name.trim() && !people.includes(name.trim())) {
             people.push(name.trim());
             changed = true;
           }
         });
+      } else if (cloudMembers && typeof cloudMembers === "object") {
+        for (const [key, val] of Object.entries(cloudMembers)) {
+          const memberName = (val && typeof val === "object" && val.name) ? String(val.name).trim() : String(key).trim();
+          if (memberName && !people.includes(memberName)) {
+            people.push(memberName);
+            changed = true;
+          }
+        }
       }
+
       if (cloudSummaries && typeof cloudSummaries === "object") {
         for (const [dateKey, dayMap] of Object.entries(cloudSummaries)) {
           if (!dayMap || typeof dayMap !== "object") continue;
           if (!summaries[dateKey]) summaries[dateKey] = {};
           for (const [person, rec] of Object.entries(dayMap)) {
             if (!rec || typeof rec !== "object") continue;
-            if (!people.includes(person)) people.push(person);
+            if (!people.includes(person)) {
+              people.push(person);
+              changed = true;
+            }
             const decryptedText = await decryptText(rec.text);
             const prev = summaries[dateKey][person];
             if (!prev || prev.text !== decryptedText || prev.time !== rec.time) {
@@ -1297,7 +1323,14 @@
       }
       firebaseUrl = clean;
       localStorage.setItem(STORAGE_KEY_FB_URL, firebaseUrl);
-      await syncMembersToCloud();
+      for (const name of people) await syncMemberToCloud(name);
+      if (familyName) {
+        await fetch(cloudEndpoint("familyName"), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(familyName)
+        });
+      }
       startCloudPolling();
       updateSmsLink();
       showMessage("Synchronisation familiale activée.", true);
@@ -1537,7 +1570,7 @@
       if (activePerson === name) activePerson = people[0];
       savePeopleLocal();
       render();
-      await syncMembersToCloud();
+      await removeMemberFromCloud(name);
     };
     window.saveSummary = async function() {
       const text = document.getElementById("summaryInput").value.trim();
@@ -1556,6 +1589,7 @@
       }
       try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
       renderSummaries();
+      await syncMemberToCloud(activePerson);
       await syncDaySummaryToCloud(dateKey, activePerson, record);
     };
     window.importEpub = async function(input) {
