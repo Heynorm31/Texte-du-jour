@@ -1092,22 +1092,47 @@
       }
     };
 
-    window.leaveOrResetFamily = function() {
-      if (!window.confirm("Quitter ce groupe familial sur cet appareil ?")) return;
+    window.leaveOrResetFamily = async function() {
+      const isAdmin = accountRole === "admin";
+      const confirmMsg = isAdmin
+        ? "Supprimer ce groupe familial, ses membres et ses résumés sur cet appareil (et sur Firebase si connecté) ?"
+        : "Quitter ce groupe familial et effacer les membres enregistrés sur cet appareil ?";
+
+      if (!window.confirm(confirmMsg)) return;
+
+      if (isAdmin && firebaseUrl && foyerCode) {
+        try {
+          await fetch(`${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}.json`, {
+            method: "DELETE"
+          });
+        } catch (e) {}
+      }
+
       accountRole = "";
       familyName = "";
       cryptoCode = "";
       myProfileName = "";
       isAdminLoggedIn = false;
+      people = ["Moi"];
+      activePerson = "Moi";
+      summaries = {};
+      seenJoins = {};
+      pendingConfirmations = [];
       foyerCode = generateFoyerCode();
+
       localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
       localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
       localStorage.removeItem(STORAGE_KEY_CRYPTO_CODE);
       localStorage.removeItem(STORAGE_KEY_MY_PROFILE);
+      localStorage.removeItem(STORAGE_KEY_PEOPLE);
+      localStorage.removeItem(STORAGE_KEY_ACTIVE);
+      localStorage.removeItem(STORAGE_KEY_SUMMARIES);
+      localStorage.removeItem(STORAGE_KEY_SEEN_JOINS);
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+
       clearInterval(cloudTimer);
       render();
-      showMessage("Groupe réinitialisé.", true);
+      showMessage("Groupe, membres et résumés supprimés.", true);
     };
 
     window.pullFromCloud = async function(showFeedback = false) {
