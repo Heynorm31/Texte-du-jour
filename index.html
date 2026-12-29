@@ -204,6 +204,29 @@
 
     .person-pill.active .person-btn { color: #ffffff; }
 
+    .manage-members-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .manage-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+    }
+
+    .manage-member-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
     .add-person-row { display: flex; gap: 8px; }
 
     .form-stack { display: flex; flex-direction: column; gap: 10px; }
@@ -383,13 +406,13 @@
     }
 
     .danger-btn {
-      padding: 12px 14px;
+      padding: 10px 13px;
       border-radius: 12px;
       border: 1px solid var(--warn-border);
       background: var(--warn-bg);
       color: var(--warn-text);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -540,6 +563,10 @@
           <span>Joindre un groupe</span>
           <span id="menuJoinArrow">▾</span>
         </button>
+        <button type="button" class="menu-btn" id="menuManageBtn" onclick="window.toggleSettingsPanel('manage')">
+          <span>Gérer un groupe</span>
+          <span id="menuManageArrow">▾</span>
+        </button>
         <button type="button" class="menu-btn" id="menuMembersBtn" onclick="window.toggleSettingsPanel('members')">
           <span>Liste des membres</span>
           <span id="menuMembersArrow">▾</span>
@@ -599,6 +626,45 @@
           </div>
         </div>
 
+        <div class="card" id="activeFamilyCard" style="display:none;">
+          <div class="text-header">
+            <h2 class="section-title">Gérer un groupe</h2>
+            <span class="foyer-badge live" id="roleBadge">Membre</span>
+          </div>
+          <div class="info-grid">
+            <div class="info-pill">
+              <span>Groupe familial</span>
+              <strong id="displayFamilyName">—</strong>
+            </div>
+            <div class="info-pill">
+              <span>Code du foyer</span>
+              <strong id="displayFoyerCode">—</strong>
+            </div>
+            <div class="info-pill">
+              <span>Votre profil verrouillé</span>
+              <strong id="displayMyName">—</strong>
+            </div>
+            <div class="info-pill">
+              <span>Chiffrement</span>
+              <strong id="displayCryptoStatus">Inactif</strong>
+            </div>
+          </div>
+
+          <div id="manageMembersSection" style="display:none; margin-top:12px;">
+            <div class="section-title" style="margin-bottom:6px;">Supprimer un membre</div>
+            <div id="manageMembersHint" class="sms-desc" style="margin-bottom:6px;">
+              Déverrouillez l'accès administrateur ci-dessous pour retirer un membre du groupe.
+            </div>
+            <div class="manage-members-list" id="manageMembersList"></div>
+          </div>
+
+          <div class="sms-actions">
+            <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Actualiser maintenant</button>
+            <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser</button>
+            <button type="button" class="secondary-btn" onclick="window.toggleSettingsPanel('manage')">Fermer</button>
+          </div>
+        </div>
+
         <div class="card" id="membersCard" style="display:none;">
           <div class="text-header">
             <h2 class="section-title">Membres du groupe</h2>
@@ -620,35 +686,6 @@
               <button type="button" class="danger-btn" onclick="window.deleteEpub()">Supprimer le document</button>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="card" id="activeFamilyCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Groupe familial actif</h2>
-          <span class="foyer-badge live" id="roleBadge">Membre</span>
-        </div>
-        <div class="info-grid">
-          <div class="info-pill">
-            <span>Groupe familial</span>
-            <strong id="displayFamilyName">—</strong>
-          </div>
-          <div class="info-pill">
-            <span>Code du foyer</span>
-            <strong id="displayFoyerCode">—</strong>
-          </div>
-          <div class="info-pill">
-            <span>Votre profil verrouillé</span>
-            <strong id="displayMyName">—</strong>
-          </div>
-          <div class="info-pill">
-            <span>Chiffrement</span>
-            <strong id="displayCryptoStatus">Inactif</strong>
-          </div>
-        </div>
-        <div class="sms-actions">
-          <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Actualiser maintenant</button>
-          <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser</button>
         </div>
       </div>
 
@@ -812,6 +849,10 @@
     }
 
     window.toggleSettingsPanel = function(panel) {
+      if (panel === "manage" && !(accountRole === "admin" || accountRole === "member")) {
+        showMessage("Aucun groupe actif à gérer.");
+        return;
+      }
       openSettingsPanel = openSettingsPanel === panel ? "" : panel;
       renderSettingsAccountUI();
     };
@@ -1151,6 +1192,43 @@
       }
     };
 
+    window.removeMemberFromGroup = async function(memberName) {
+      if (!(accountRole === "admin" && isAdminLoggedIn)) {
+        showMessage("Déverrouillez l'accès administrateur pour supprimer un membre.");
+        return;
+      }
+      if (!memberName || memberName === myProfileName) return;
+      if (!window.confirm(`Supprimer « ${memberName} » du groupe familial ?`)) return;
+
+      people = people.filter(p => p !== memberName);
+      if (activePerson === memberName) activePerson = myProfileName || people[0] || "";
+
+      for (const dateKey of Object.keys(summaries)) {
+        if (summaries[dateKey] && summaries[dateKey][memberName]) {
+          delete summaries[dateKey][memberName];
+          if (Object.keys(summaries[dateKey]).length === 0) delete summaries[dateKey];
+        }
+      }
+      try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
+      savePeopleLocal();
+      render();
+
+      if (firebaseUrl) {
+        await fbDelete(`members/${encodeURIComponent(memberName)}`).catch(() => {});
+        try {
+          const confirmations = await fbGet("joinConfirmations");
+          if (confirmations && typeof confirmations === "object") {
+            for (const [k, v] of Object.entries(confirmations)) {
+              if (v && v.name === memberName) {
+                await fbDelete(`joinConfirmations/${encodeURIComponent(k)}`).catch(() => {});
+              }
+            }
+          }
+        } catch (e) {}
+        showMessage(`« ${memberName} » a été retiré du groupe.`, true);
+      }
+    };
+
     window.leaveOrResetFamily = async function() {
       const isAdmin = accountRole === "admin";
       const leavingName = myProfileName || activePerson;
@@ -1384,30 +1462,63 @@
       document.getElementById("joinBanner").className = "join-banner";
     };
 
+    function renderManageMembers() {
+      const section = document.getElementById("manageMembersSection");
+      const list = document.getElementById("manageMembersList");
+      const hint = document.getElementById("manageMembersHint");
+      const isAdmin = accountRole === "admin";
+
+      section.style.display = isAdmin ? "block" : "none";
+      if (!isAdmin) return;
+
+      const unlocked = isAdmin && isAdminLoggedIn;
+      hint.style.display = unlocked ? "none" : "block";
+
+      const removable = people.filter(p => p !== myProfileName);
+      if (removable.length === 0) {
+        list.innerHTML = `<div class="manage-member-row"><span style="color:var(--muted); font-size:0.88rem;">Aucun autre membre à retirer.</span></div>`;
+        return;
+      }
+
+      list.innerHTML = removable.map(name => {
+        const safe = escapeHtml(name);
+        const disabledAttr = unlocked ? "" : "disabled";
+        return `
+          <div class="manage-member-row">
+            <span class="manage-member-name">${safe}</span>
+            <button type="button" class="danger-btn" ${disabledAttr} onclick="window.removeMemberFromGroup('${safe}')">Supprimer</button>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderSettingsAccountUI() {
       const hasAccount = accountRole === "admin" || accountRole === "member";
       const isAdmin = accountRole === "admin";
 
       document.getElementById("menuCreateBtn").style.display = hasAccount ? "none" : "flex";
       document.getElementById("menuJoinBtn").style.display = hasAccount ? "none" : "flex";
+      document.getElementById("menuManageBtn").style.display = hasAccount ? "flex" : "none";
       document.getElementById("menuEpubBtn").style.display = "flex";
 
       document.getElementById("menuCreateBtn").classList.toggle("active", openSettingsPanel === "create");
       document.getElementById("menuJoinBtn").classList.toggle("active", openSettingsPanel === "join");
+      document.getElementById("menuManageBtn").classList.toggle("active", openSettingsPanel === "manage");
       document.getElementById("menuMembersBtn").classList.toggle("active", openSettingsPanel === "members");
       document.getElementById("menuEpubBtn").classList.toggle("active", openSettingsPanel === "epub");
 
       document.getElementById("menuCreateArrow").textContent = openSettingsPanel === "create" ? "▴" : "▾";
       document.getElementById("menuJoinArrow").textContent = openSettingsPanel === "join" ? "▴" : "▾";
+      document.getElementById("menuManageArrow").textContent = openSettingsPanel === "manage" ? "▴" : "▾";
       document.getElementById("menuMembersArrow").textContent = openSettingsPanel === "members" ? "▴" : "▾";
       document.getElementById("menuEpubArrow").textContent = openSettingsPanel === "epub" ? "▴" : "▾";
 
       document.getElementById("createAdminCard").style.display = (!hasAccount && openSettingsPanel === "create") ? "block" : "none";
       document.getElementById("joinFamilyCard").style.display = (!hasAccount && openSettingsPanel === "join") ? "block" : "none";
+      document.getElementById("activeFamilyCard").style.display = (hasAccount && openSettingsPanel === "manage") ? "block" : "none";
       document.getElementById("membersCard").style.display = openSettingsPanel === "members" ? "block" : "none";
       document.getElementById("epubCard").style.display = openSettingsPanel === "epub" ? "block" : "none";
 
-      document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
       document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("firebaseCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("inviteCard").style.display = isAdmin ? "block" : "none";
@@ -1419,6 +1530,8 @@
         document.getElementById("displayMyName").textContent = myProfileName || activePerson || "—";
         document.getElementById("displayCryptoStatus").textContent = cryptoCode ? "Activé (AES-256)" : "Aucun";
       }
+
+      renderManageMembers();
 
       const urlInput = document.getElementById("firebaseUrlInput");
       if (urlInput && document.activeElement !== urlInput) urlInput.value = firebaseUrl;
