@@ -626,42 +626,96 @@
           </div>
         </div>
 
-        <div class="card" id="activeFamilyCard" style="display:none;">
-          <div class="text-header">
-            <h2 class="section-title">Gérer un groupe</h2>
-            <span class="foyer-badge live" id="roleBadge">Membre</span>
-          </div>
-          <div class="info-grid">
-            <div class="info-pill">
-              <span>Groupe familial</span>
-              <strong id="displayFamilyName">—</strong>
+        <div id="manageGroupPanel" style="display:none;">
+          <div class="card" id="activeFamilyCard">
+            <div class="text-header">
+              <h2 class="section-title">Gérer un groupe</h2>
+              <span class="foyer-badge live" id="roleBadge">Membre</span>
             </div>
-            <div class="info-pill">
-              <span>Code du foyer</span>
-              <strong id="displayFoyerCode">—</strong>
+            <div class="info-grid">
+              <div class="info-pill">
+                <span>Groupe familial</span>
+                <strong id="displayFamilyName">—</strong>
+              </div>
+              <div class="info-pill">
+                <span>Code du foyer</span>
+                <strong id="displayFoyerCode">—</strong>
+              </div>
+              <div class="info-pill">
+                <span>Votre profil verrouillé</span>
+                <strong id="displayMyName">—</strong>
+              </div>
+              <div class="info-pill">
+                <span>Chiffrement</span>
+                <strong id="displayCryptoStatus">Inactif</strong>
+              </div>
             </div>
-            <div class="info-pill">
-              <span>Votre profil verrouillé</span>
-              <strong id="displayMyName">—</strong>
+
+            <div id="manageMembersSection" style="display:none; margin-top:12px;">
+              <div class="section-title" style="margin-bottom:6px;">Supprimer un membre</div>
+              <div id="manageMembersHint" class="sms-desc" style="margin-bottom:6px;">
+                Déverrouillez l'accès administrateur ci-dessous pour retirer un membre du groupe.
+              </div>
+              <div class="manage-members-list" id="manageMembersList"></div>
             </div>
-            <div class="info-pill">
-              <span>Chiffrement</span>
-              <strong id="displayCryptoStatus">Inactif</strong>
+
+            <div class="sms-actions">
+              <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Actualiser maintenant</button>
+              <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser</button>
+              <button type="button" class="secondary-btn" onclick="window.toggleSettingsPanel('manage')">Fermer</button>
             </div>
           </div>
 
-          <div id="manageMembersSection" style="display:none; margin-top:12px;">
-            <div class="section-title" style="margin-bottom:6px;">Supprimer un membre</div>
-            <div id="manageMembersHint" class="sms-desc" style="margin-bottom:6px;">
-              Déverrouillez l'accès administrateur ci-dessous pour retirer un membre du groupe.
+          <div class="card" id="adminAuthCard" style="display:none;">
+            <div class="text-header">
+              <h2 class="section-title">Accès administrateur</h2>
+              <span class="foyer-badge" id="adminStatusBadge">Verrouillé</span>
             </div>
-            <div class="manage-members-list" id="manageMembersList"></div>
+            <div id="adminLoggedOutBox">
+              <div class="add-person-row">
+                <input type="password" id="adminPinInput" class="field-input" placeholder="Code de chiffrement..." maxlength="40" />
+                <button type="button" class="save-btn" onclick="window.loginAdmin()">Déverrouiller</button>
+              </div>
+            </div>
+            <div id="adminLoggedInBox" style="display:none;">
+              <div class="sms-actions">
+                <button type="button" class="secondary-btn" onclick="window.logoutAdmin()">Verrouiller</button>
+              </div>
+            </div>
           </div>
 
-          <div class="sms-actions">
-            <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Actualiser maintenant</button>
-            <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser</button>
-            <button type="button" class="secondary-btn" onclick="window.toggleSettingsPanel('manage')">Fermer</button>
+          <div class="card" id="firebaseCard" style="display:none;">
+            <div class="text-header">
+              <h2 class="section-title">Synchronisation familiale (Firebase)</h2>
+              <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
+            </div>
+            <p class="sms-desc">
+              Base partagée configurée par défaut. Modifiez l'URL uniquement si vous voulez utiliser une autre base Firebase Realtime Database.
+            </p>
+            <div id="syncLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
+              Déverrouillez l'accès administrateur ci-dessus pour modifier l'URL Firebase.
+            </div>
+            <div id="syncControls" style="display:none;">
+              <input type="url" id="firebaseUrlInput" class="field-input" placeholder="https://...-default-rtdb.firebaseio.com" />
+              <div class="sms-actions">
+                <button type="button" class="save-btn" onclick="window.saveFirebaseUrl()">Activer la synchro</button>
+                <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Tester / Actualiser</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="inviteCard" style="display:none;">
+            <div class="text-header">
+              <h2 class="section-title">Inviter un membre de la famille</h2>
+              <span class="foyer-badge" id="inviteFoyerLabel">Foyer : —</span>
+            </div>
+            <div id="inviteLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
+              Déverrouillez l'accès administrateur ci-dessus pour envoyer ou copier le lien d'invitation.
+            </div>
+            <div class="sms-actions" id="inviteControls" style="display:none;">
+              <a id="smsInviteLink" class="sms-btn" href="#">Envoyer l'invitation par SMS</a>
+              <button type="button" class="secondary-btn" id="copyInviteBtn" onclick="window.copyInviteLink()">Copier le lien</button>
+            </div>
           </div>
         </div>
 
@@ -686,58 +740,6 @@
               <button type="button" class="danger-btn" onclick="window.deleteEpub()">Supprimer le document</button>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="card" id="adminAuthCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Accès administrateur</h2>
-          <span class="foyer-badge" id="adminStatusBadge">Verrouillé</span>
-        </div>
-        <div id="adminLoggedOutBox">
-          <div class="add-person-row">
-            <input type="password" id="adminPinInput" class="field-input" placeholder="Code de chiffrement..." maxlength="40" />
-            <button type="button" class="save-btn" onclick="window.loginAdmin()">Déverrouiller</button>
-          </div>
-        </div>
-        <div id="adminLoggedInBox" style="display:none;">
-          <div class="sms-actions">
-            <button type="button" class="secondary-btn" onclick="window.logoutAdmin()">Verrouiller</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="firebaseCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Synchronisation familiale (Firebase)</h2>
-          <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
-        </div>
-        <p class="sms-desc">
-          Base partagée configurée par défaut. Modifiez l'URL uniquement si vous voulez utiliser une autre base Firebase Realtime Database.
-        </p>
-        <div id="syncLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
-          Déverrouillez l'accès administrateur ci-dessus pour modifier l'URL Firebase.
-        </div>
-        <div id="syncControls" style="display:none;">
-          <input type="url" id="firebaseUrlInput" class="field-input" placeholder="https://...-default-rtdb.firebaseio.com" />
-          <div class="sms-actions">
-            <button type="button" class="save-btn" onclick="window.saveFirebaseUrl()">Activer la synchro</button>
-            <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Tester / Actualiser</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="inviteCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Inviter un membre de la famille</h2>
-          <span class="foyer-badge" id="inviteFoyerLabel">Foyer : —</span>
-        </div>
-        <div id="inviteLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
-          Déverrouillez l'accès administrateur ci-dessus pour envoyer ou copier le lien d'invitation.
-        </div>
-        <div class="sms-actions" id="inviteControls" style="display:none;">
-          <a id="smsInviteLink" class="sms-btn" href="#">Envoyer l'invitation par SMS</a>
-          <button type="button" class="secondary-btn" id="copyInviteBtn" onclick="window.copyInviteLink()">Copier le lien</button>
         </div>
       </div>
     </div>
@@ -1495,6 +1497,7 @@
     function renderSettingsAccountUI() {
       const hasAccount = accountRole === "admin" || accountRole === "member";
       const isAdmin = accountRole === "admin";
+      const isManageOpen = hasAccount && openSettingsPanel === "manage";
 
       document.getElementById("menuCreateBtn").style.display = hasAccount ? "none" : "flex";
       document.getElementById("menuJoinBtn").style.display = hasAccount ? "none" : "flex";
@@ -1503,19 +1506,19 @@
 
       document.getElementById("menuCreateBtn").classList.toggle("active", openSettingsPanel === "create");
       document.getElementById("menuJoinBtn").classList.toggle("active", openSettingsPanel === "join");
-      document.getElementById("menuManageBtn").classList.toggle("active", openSettingsPanel === "manage");
+      document.getElementById("menuManageBtn").classList.toggle("active", isManageOpen);
       document.getElementById("menuMembersBtn").classList.toggle("active", openSettingsPanel === "members");
       document.getElementById("menuEpubBtn").classList.toggle("active", openSettingsPanel === "epub");
 
       document.getElementById("menuCreateArrow").textContent = openSettingsPanel === "create" ? "▴" : "▾";
       document.getElementById("menuJoinArrow").textContent = openSettingsPanel === "join" ? "▴" : "▾";
-      document.getElementById("menuManageArrow").textContent = openSettingsPanel === "manage" ? "▴" : "▾";
+      document.getElementById("menuManageArrow").textContent = isManageOpen ? "▴" : "▾";
       document.getElementById("menuMembersArrow").textContent = openSettingsPanel === "members" ? "▴" : "▾";
       document.getElementById("menuEpubArrow").textContent = openSettingsPanel === "epub" ? "▴" : "▾";
 
       document.getElementById("createAdminCard").style.display = (!hasAccount && openSettingsPanel === "create") ? "block" : "none";
       document.getElementById("joinFamilyCard").style.display = (!hasAccount && openSettingsPanel === "join") ? "block" : "none";
-      document.getElementById("activeFamilyCard").style.display = (hasAccount && openSettingsPanel === "manage") ? "block" : "none";
+      document.getElementById("manageGroupPanel").style.display = isManageOpen ? "block" : "none";
       document.getElementById("membersCard").style.display = openSettingsPanel === "members" ? "block" : "none";
       document.getElementById("epubCard").style.display = openSettingsPanel === "epub" ? "block" : "none";
 
