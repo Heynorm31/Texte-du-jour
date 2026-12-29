@@ -451,6 +451,15 @@
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
+      overflow: hidden;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 100px;
     }
 
     .status-text { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
@@ -574,6 +583,7 @@
     <div id="viewSettings" style="display:none;">
       <div class="msg-box" id="msgBox" style="margin-bottom:14px;"></div>
 
+      <!-- Ordre fixe des boutons -->
       <div class="menu-grid" id="settingsMenuGrid">
         <button type="button" class="menu-btn" id="menuCreateBtn" onclick="window.toggleSettingsPanel('create')">
           <span>Créer un groupe</span>
@@ -591,6 +601,80 @@
           <span>Importer un document</span>
           <span id="menuEpubArrow">▾</span>
         </button>
+      </div>
+
+      <!-- Emplacement fixe du panneau sélectionné (garde l'ordre constant) -->
+      <div id="settingsPanelSlot">
+        <div class="card" id="createAdminCard" style="display:none;">
+          <div class="text-header">
+            <h2 class="section-title">Créer un compte administrateur</h2>
+            <span class="foyer-badge">Nouveau groupe</span>
+          </div>
+          <div class="form-stack">
+            <div>
+              <label class="field-label" for="createAdminName">Votre nom</label>
+              <input type="text" id="createAdminName" class="field-input" placeholder="Ex. Normand" maxlength="40" />
+            </div>
+            <div>
+              <label class="field-label" for="createFamilyName">Nom de votre groupe familial</label>
+              <input type="text" id="createFamilyName" class="field-input" placeholder="Ex. Famille Larose" maxlength="50" />
+            </div>
+            <div>
+              <label class="field-label" for="createCryptoCode">Code de chiffrement (et accès admin)</label>
+              <input type="password" id="createCryptoCode" class="field-input" placeholder="Choisissez un code secret..." maxlength="40" />
+            </div>
+            <div>
+              <button type="button" class="save-btn" style="width:100%;" onclick="window.createAdminAccount()">Créer le groupe administrateur</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="joinFamilyCard" style="display:none;">
+          <div class="text-header">
+            <h2 class="section-title">Joindre une famille déjà existante</h2>
+            <span class="foyer-badge">Membre</span>
+          </div>
+          <div class="form-stack">
+            <div>
+              <label class="field-label" for="joinMemberName">Votre nom</label>
+              <input type="text" id="joinMemberName" class="field-input" placeholder="Ex. Marie" maxlength="40" />
+            </div>
+            <div>
+              <label class="field-label" for="joinInviteLinkInput">Lien reçu</label>
+              <input type="url" id="joinInviteLinkInput" class="field-input" placeholder="Collez ici le lien reçu par SMS..." />
+            </div>
+            <div>
+              <label class="field-label" for="joinFirstComment">Votre commentaire (optionnel)</label>
+              <input type="text" id="joinFirstComment" class="field-input" placeholder="Écris ton résumé ou commentaire du jour..." maxlength="180" />
+            </div>
+            <div>
+              <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre et confirmer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="membersCard" style="display:none;">
+          <div class="text-header">
+            <h2 class="section-title">Membres du groupe</h2>
+            <span class="saved-badge" id="membersCountBadge">0 membre</span>
+          </div>
+          <div class="people-row" id="settingsPeopleRow"></div>
+        </div>
+
+        <div class="card" id="epubCard" style="display:none;">
+          <div class="import-stack">
+            <div class="import-row">
+              <label class="file-label" id="epubLabel">
+                Choisir un fichier EPUB
+                <input type="file" id="epubInput" accept=".epub,.zip,application/epub+zip,*/*" onchange="window.importEpub(this)" />
+              </label>
+              <span class="status-text" id="statusText">Aucune brochure chargée</span>
+            </div>
+            <div id="deleteEpubRow" style="display:none;">
+              <button type="button" class="danger-btn" onclick="window.deleteEpub()">Supprimer le document</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="card" id="activeFamilyCard" style="display:none;">
@@ -619,54 +703,6 @@
         <div class="sms-actions">
           <button type="button" class="secondary-btn" onclick="window.pullFromCloud(true)">Actualiser maintenant</button>
           <button type="button" class="danger-btn" onclick="window.leaveOrResetFamily()">Quitter / Réinitialiser</button>
-        </div>
-      </div>
-
-      <div class="card" id="createAdminCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Créer un compte administrateur</h2>
-          <span class="foyer-badge">Nouveau groupe</span>
-        </div>
-        <div class="form-stack">
-          <div>
-            <label class="field-label" for="createAdminName">Votre nom</label>
-            <input type="text" id="createAdminName" class="field-input" placeholder="Ex. Normand" maxlength="40" />
-          </div>
-          <div>
-            <label class="field-label" for="createFamilyName">Nom de votre groupe familial</label>
-            <input type="text" id="createFamilyName" class="field-input" placeholder="Ex. Famille Larose" maxlength="50" />
-          </div>
-          <div>
-            <label class="field-label" for="createCryptoCode">Code de chiffrement (et accès admin)</label>
-            <input type="password" id="createCryptoCode" class="field-input" placeholder="Choisissez un code secret..." maxlength="40" />
-          </div>
-          <div>
-            <button type="button" class="save-btn" style="width:100%;" onclick="window.createAdminAccount()">Créer le groupe administrateur</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="joinFamilyCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Joindre une famille déjà existante</h2>
-          <span class="foyer-badge">Membre</span>
-        </div>
-        <div class="form-stack">
-          <div>
-            <label class="field-label" for="joinMemberName">Votre nom</label>
-            <input type="text" id="joinMemberName" class="field-input" placeholder="Ex. Marie" maxlength="40" />
-          </div>
-          <div>
-            <label class="field-label" for="joinInviteLinkInput">Lien reçu</label>
-            <input type="url" id="joinInviteLinkInput" class="field-input" placeholder="Collez ici le lien reçu par SMS..." />
-          </div>
-          <div>
-            <label class="field-label" for="joinFirstComment">Votre commentaire (optionnel)</label>
-            <input type="text" id="joinFirstComment" class="field-input" placeholder="Écris ton résumé ou commentaire du jour..." maxlength="180" />
-          </div>
-          <div>
-            <button type="button" class="save-btn" style="width:100%;" onclick="window.joinExistingFamily()">Joindre et confirmer</button>
-          </div>
         </div>
       </div>
 
@@ -719,29 +755,6 @@
         <div class="sms-actions" id="inviteControls" style="display:none;">
           <a id="smsInviteLink" class="sms-btn" href="#">Envoyer l'invitation par SMS</a>
           <button type="button" class="secondary-btn" id="copyInviteBtn" onclick="window.copyInviteLink()">Copier le lien</button>
-        </div>
-      </div>
-
-      <div class="card" id="membersCard" style="display:none;">
-        <div class="text-header">
-          <h2 class="section-title">Membres du groupe</h2>
-          <span class="saved-badge" id="membersCountBadge">0 membre</span>
-        </div>
-        <div class="people-row" id="settingsPeopleRow"></div>
-      </div>
-
-      <div class="card" id="epubCard" style="display:none;">
-        <div class="import-stack">
-          <div class="import-row">
-            <button type="button" class="file-label" onclick="window.triggerEpubPicker()">
-              Choisir un fichier EPUB
-            </button>
-            <input type="file" id="epubInput" accept=".epub,.zip,application/epub+zip,*/*" style="display:none;" onchange="window.importEpub(this)" />
-            <span class="status-text" id="statusText">Aucune brochure chargée</span>
-          </div>
-          <div id="deleteEpubRow" style="display:none;">
-            <button type="button" class="danger-btn" onclick="window.deleteEpub()">Supprimer le document</button>
-          </div>
         </div>
       </div>
     </div>
@@ -821,18 +834,12 @@
     }
 
     window.toggleSettingsPanel = function(panel) {
-      if (panel === "epub" && accountRole !== "admin") return;
-      openSettingsPanel = openSettingsPanel === panel ? "" : panel;
-      renderSettingsAccountUI();
-    };
-
-    window.triggerEpubPicker = function() {
-      if (accountRole !== "admin") {
+      if (panel === "epub" && accountRole !== "admin") {
         showMessage("Seul l'administrateur peut importer un document.");
         return;
       }
-      const input = document.getElementById("epubInput");
-      if (input) input.click();
+      openSettingsPanel = openSettingsPanel === panel ? "" : panel;
+      renderSettingsAccountUI();
     };
 
     async function deriveAesKey(passphrase, saltStr) {
@@ -1412,12 +1419,12 @@
       document.getElementById("menuMembersArrow").textContent = openSettingsPanel === "members" ? "▴" : "▾";
       document.getElementById("menuEpubArrow").textContent = openSettingsPanel === "epub" ? "▴" : "▾";
 
-      document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
       document.getElementById("createAdminCard").style.display = (!hasAccount && openSettingsPanel === "create") ? "block" : "none";
       document.getElementById("joinFamilyCard").style.display = (!hasAccount && openSettingsPanel === "join") ? "block" : "none";
       document.getElementById("membersCard").style.display = openSettingsPanel === "members" ? "block" : "none";
       document.getElementById("epubCard").style.display = (isAdmin && openSettingsPanel === "epub") ? "block" : "none";
 
+      document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
       document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("firebaseCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("inviteCard").style.display = isAdmin ? "block" : "none";
