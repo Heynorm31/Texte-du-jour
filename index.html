@@ -84,12 +84,13 @@
 
     .menu-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
 
     .menu-btn {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -696,7 +697,7 @@
           <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
         </div>
         <p class="sms-desc">
-          Collez l'URL de votre base Firebase Realtime Database (ex. <code>https://mon-projet-default-rtdb.firebaseio.com</code>).
+          Base partagée configurée par défaut. Modifiez l'URL uniquement si vous voulez utiliser une autre base Firebase Realtime Database.
         </p>
         <div id="syncLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
           Déverrouillez l'accès administrateur ci-dessus pour modifier l'URL Firebase.
@@ -727,7 +728,7 @@
       <div class="card" id="membersCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Membres du groupe</h2>
-          <span class="saved-badge" id="membersCountBadge">1 membre</span>
+          <span class="saved-badge" id="membersCountBadge">0 membre</span>
         </div>
         <div class="people-row" id="settingsPeopleRow"></div>
       </div>
@@ -745,6 +746,9 @@
   </div>
 
   <script>
+    // Remplacez cette URL par votre base Firebase Realtime Database partagée
+    const DEFAULT_FIREBASE_URL = "";
+
     const DAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
     const MONTHS_FR = [
       "janvier", "février", "mars", "avril", "mai", "juin",
@@ -773,8 +777,8 @@
     let currentDate = new Date();
     let fontSize = Number(localStorage.getItem(STORAGE_KEY_FONT)) || 17;
     let entries = {};
-    let people = ["Moi"];
-    let activePerson = "Moi";
+    let people = [];
+    let activePerson = "";
     let myProfileName = "";
     let summaries = {};
     let foyerCode = "";
@@ -812,10 +816,11 @@
     }
 
     function canEditActivePerson() {
-      return Boolean(myProfileName) && activePerson === myProfileName;
+      return Boolean(myProfileName) && people.includes(myProfileName) && activePerson === myProfileName;
     }
 
     window.toggleSettingsPanel = function(panel) {
+      if (panel === "epub" && accountRole !== "admin") return;
       openSettingsPanel = openSettingsPanel === panel ? "" : panel;
       renderSettingsAccountUI();
     };
@@ -890,13 +895,14 @@
       const invitedCode = (params.get("code") || "").trim();
       const invitedPeople = (params.get("membres") || "").trim();
       const invitedDb = normalizeDbUrl(params.get("db") || "");
-      if (!invitedFoyer && !invitedDb) return null;
+      const effectiveDb = /^https:\/\/[a-z0-9.-]+$/i.test(invitedDb) ? invitedDb : normalizeDbUrl(DEFAULT_FIREBASE_URL);
+      if (!invitedFoyer && !effectiveDb) return null;
       return {
         foyer: invitedFoyer,
         groupe: invitedGroup,
         code: invitedCode,
         membres: invitedPeople ? invitedPeople.split(",").map(s => s.trim()).filter(Boolean) : [],
-        db: /^https:\/\/[a-z0-9.-]+$/i.test(invitedDb) ? invitedDb : ""
+        db: effectiveDb
       };
     }
 
@@ -910,7 +916,7 @@
       if (invite.membres.length > 0) {
         const cleaned = people.filter(p => p !== "Moi");
         invite.membres.forEach(name => { if (!cleaned.includes(name)) cleaned.push(name); });
-        if (cleaned.length > 0) people = cleaned;
+        people = cleaned;
       }
 
       if (memberName) {
@@ -920,11 +926,12 @@
         myProfileName = memberName;
         localStorage.setItem(STORAGE_KEY_MY_PROFILE, myProfileName);
       } else if (!people.includes(activePerson)) {
-        activePerson = people[0] || "Moi";
+        activePerson = people[0] || "";
       }
 
       accountRole = "member";
       isAdminLoggedIn = false;
+      if (openSettingsPanel === "epub") openSettingsPanel = "";
       localStorage.setItem(STORAGE_KEY_ACCOUNT_ROLE, accountRole);
       savePeopleLocal();
       return true;
@@ -949,7 +956,7 @@
       try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY_EPUB) || "{}"); } catch (e) { entries = {}; }
       try {
         const p = JSON.parse(localStorage.getItem(STORAGE_KEY_PEOPLE) || "null");
-        if (Array.isArray(p) && p.length > 0) people = p;
+        if (Array.isArray(p)) people = p;
       } catch (e) {}
       try { seenJoins = JSON.parse(localStorage.getItem(STORAGE_KEY_SEEN_JOINS) || "{}"); } catch (e) { seenJoins = {}; }
 
@@ -957,7 +964,7 @@
       familyName = localStorage.getItem(STORAGE_KEY_FAMILY_NAME) || "";
       cryptoCode = localStorage.getItem(STORAGE_KEY_CRYPTO_CODE) || "";
       accountRole = localStorage.getItem(STORAGE_KEY_ACCOUNT_ROLE) || "";
-      firebaseUrl = normalizeDbUrl(localStorage.getItem(STORAGE_KEY_FB_URL) || "");
+      firebaseUrl = normalizeDbUrl(localStorage.getItem(STORAGE_KEY_FB_URL) || DEFAULT_FIREBASE_URL);
       myProfileName = localStorage.getItem(STORAGE_KEY_MY_PROFILE) || "";
 
       checkUrlInvitation();
@@ -967,8 +974,8 @@
       if (myProfileName && people.includes(myProfileName)) {
         activePerson = myProfileName;
       } else {
-        activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
-        if (!myProfileName && accountRole === "admin") {
+        activePerson = (savedActive && people.includes(savedActive)) ? savedActive : (people[0] || "");
+        if (!myProfileName && accountRole === "admin" && activePerson) {
           myProfileName = activePerson;
           localStorage.setItem(STORAGE_KEY_MY_PROFILE, myProfileName);
         }
@@ -985,7 +992,8 @@
     }
 
     function cloudEndpoint(path) {
-      return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}/${path}.json`;
+      const suffix = path ? `/${path}.json` : ".json";
+      return `${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}${suffix}`;
     }
 
     async function fbPut(path, data) {
@@ -1096,7 +1104,7 @@
       }
 
       render();
-      showMessage(`Groupe « ${familyName} » créé. Ajoutez l'URL Firebase dans la section Synchronisation pour activer l'échange entre appareils.`, true);
+      showMessage(`Groupe « ${familyName} » créé. Vous pouvez maintenant importer votre fichier EPUB ou partager le lien d'invitation.`, true);
     };
 
     window.joinExistingFamily = async function() {
@@ -1106,10 +1114,12 @@
       const firstComment = document.getElementById("joinFirstComment").value.trim();
 
       if (!memberName) { showMessage("Veuillez entrer votre nom."); return; }
-      if (!rawLink) { showMessage("Veuillez coller le lien d'invitation reçu."); return; }
 
-      const invite = parseInvitationLink(rawLink);
-      if (!invite) { showMessage("Lien d'invitation invalide."); return; }
+      const invite = rawLink ? parseInvitationLink(rawLink) : parseInvitationLink(`?foyer=${encodeURIComponent(foyerCode)}`);
+      if (!invite || !invite.db) {
+        showMessage("Collez le lien d'invitation ou configurez la base Firebase par défaut.");
+        return;
+      }
 
       applyInvitationData(invite, memberName);
       openSettingsPanel = "";
@@ -1141,9 +1151,7 @@
       }
 
       render();
-      if (!firebaseUrl) {
-        showMessage("Groupe configuré en local, mais le lien ne contenait pas d'URL Firebase (?db=...).", false);
-      } else if (!cloudOk) {
+      if (!cloudOk) {
         showMessage(`Erreur lors de l'envoi vers Firebase (${lastSyncError || "vérifiez les règles de la base"}).`, false);
       } else {
         showMessage(`Bienvenue ${memberName} ! Confirmation envoyée à l'administrateur.`, true);
@@ -1183,8 +1191,8 @@
       myProfileName = "";
       isAdminLoggedIn = false;
       openSettingsPanel = "";
-      people = ["Moi"];
-      activePerson = "Moi";
+      people = [];
+      activePerson = "";
       summaries = {};
       seenJoins = {};
       pendingConfirmations = [];
@@ -1207,7 +1215,7 @@
 
     window.pullFromCloud = async function(showFeedback = false) {
       const badge = document.getElementById("syncStatusBadge");
-      if (!firebaseUrl) {
+      if (!firebaseUrl || !accountRole) {
         badge.textContent = "Local seulement";
         badge.className = "foyer-badge";
         return;
@@ -1223,14 +1231,13 @@
 
         if (lastSyncError) throw new Error(lastSyncError);
 
-        // Si le groupe n'existe plus sur Firebase (supprimé par l'admin)
         if (cloudFamilyName === null && cloudMembers === null && cloudSummaries === null && accountRole === "member") {
           accountRole = "";
           familyName = "";
           cryptoCode = "";
           myProfileName = "";
-          people = ["Moi"];
-          activePerson = "Moi";
+          people = [];
+          activePerson = "";
           summaries = {};
           localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
           localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
@@ -1254,7 +1261,6 @@
 
         let changed = false;
 
-        // Synchroniser la liste des membres avec Firebase (suppression automatique des membres partis)
         const remoteNames = [];
         if (Array.isArray(cloudMembers)) {
           cloudMembers.forEach(n => { if (n) remoteNames.push(String(n).trim()); });
@@ -1268,7 +1274,7 @@
         if (remoteNames.length > 0) {
           const filtered = people.filter(p => remoteNames.includes(p) || p === myProfileName);
           if (filtered.length !== people.length) {
-            people = filtered.length > 0 ? filtered : [myProfileName || "Moi"];
+            people = filtered;
             changed = true;
           }
           remoteNames.forEach(n => {
@@ -1278,7 +1284,7 @@
             }
           });
           if (!people.includes(activePerson)) {
-            activePerson = myProfileName && people.includes(myProfileName) ? myProfileName : people[0];
+            activePerson = myProfileName && people.includes(myProfileName) ? myProfileName : (people[0] || "");
             changed = true;
           }
         }
@@ -1331,11 +1337,11 @@
 
     function startCloudPolling() {
       clearInterval(cloudTimer);
-      if (!firebaseUrl) return;
+      if (!firebaseUrl || !accountRole) return;
       window.pullFromCloud(false);
       cloudTimer = setInterval(() => {
         if (document.visibilityState === "visible") window.pullFromCloud(false);
-      }, 6000);
+      }, 15000);
     }
 
     function buildInviteUrl() {
@@ -1384,6 +1390,7 @@
 
       document.getElementById("menuCreateBtn").style.display = hasAccount ? "none" : "flex";
       document.getElementById("menuJoinBtn").style.display = hasAccount ? "none" : "flex";
+      document.getElementById("menuEpubBtn").style.display = isAdmin ? "flex" : "none";
 
       document.getElementById("menuCreateBtn").classList.toggle("active", openSettingsPanel === "create");
       document.getElementById("menuJoinBtn").classList.toggle("active", openSettingsPanel === "join");
@@ -1399,7 +1406,7 @@
       document.getElementById("createAdminCard").style.display = (!hasAccount && openSettingsPanel === "create") ? "block" : "none";
       document.getElementById("joinFamilyCard").style.display = (!hasAccount && openSettingsPanel === "join") ? "block" : "none";
       document.getElementById("membersCard").style.display = openSettingsPanel === "members" ? "block" : "none";
-      document.getElementById("epubCard").style.display = openSettingsPanel === "epub" ? "block" : "none";
+      document.getElementById("epubCard").style.display = (isAdmin && openSettingsPanel === "epub") ? "block" : "none";
 
       document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("firebaseCard").style.display = isAdmin ? "block" : "none";
@@ -1409,7 +1416,7 @@
         document.getElementById("roleBadge").textContent = isAdmin ? "Administrateur" : "Membre";
         document.getElementById("displayFamilyName").textContent = familyName || "Groupe familial";
         document.getElementById("displayFoyerCode").textContent = foyerCode;
-        document.getElementById("displayMyName").textContent = myProfileName || activePerson;
+        document.getElementById("displayMyName").textContent = myProfileName || activePerson || "—";
         document.getElementById("displayCryptoStatus").textContent = cryptoCode ? "Activé (AES-256)" : "Aucun";
       }
 
@@ -1585,6 +1592,15 @@
       const titleEl = document.getElementById("familySummariesTitle");
       if (titleEl) titleEl.textContent = familyName ? `Résumés — ${familyName}` : "Résumés de la famille";
       document.getElementById("membersCountBadge").textContent = `${people.length} membre${people.length > 1 ? "s" : ""}`;
+
+      if (people.length === 0) {
+        const emptyHtml = `<span style="color:var(--muted); font-size:0.9rem;">Aucun membre enregistré. Créez ou rejoignez un groupe dans Paramètres.</span>`;
+        document.getElementById("mainPeopleRow").innerHTML = emptyHtml;
+        document.getElementById("settingsPeopleRow").innerHTML = emptyHtml;
+        updateSmsLink();
+        return;
+      }
+
       document.getElementById("mainPeopleRow").innerHTML = people.map(name => {
         const safe = escapeHtml(name);
         return `<div class="person-pill${name === activePerson ? " active" : ""}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button></div>`;
@@ -1611,7 +1627,11 @@
       input.disabled = !editable;
       if (saveBtn) saveBtn.disabled = !editable;
 
-      if (!editable && myProfileName) {
+      if (!myProfileName) {
+        input.placeholder = "Créez ou rejoignez un groupe dans Paramètres pour écrire...";
+        badge.textContent = "Aucun profil actif";
+        badge.className = "saved-badge";
+      } else if (!editable) {
         input.placeholder = `Lecture seule — seul ${myProfileName} peut modifier son résumé`;
         badge.textContent = `Lecture seule (${activePerson})`;
         badge.className = "saved-badge";
@@ -1627,6 +1647,10 @@
 
       const extraNames = Object.keys(dayMap).filter(n => !people.includes(n));
       const allNames = [...people, ...extraNames];
+      if (allNames.length === 0) {
+        document.getElementById("summariesList").innerHTML = `<div class="summary-item"><span style="color:var(--muted);">Aucun résumé pour le moment.</span></div>`;
+        return;
+      }
       document.getElementById("summariesList").innerHTML = allNames.map(name => {
         const rec = dayMap[name];
         const safe = escapeHtml(name);
@@ -1651,7 +1675,7 @@
       const area = document.getElementById("scriptureArea");
       const entry = entries[monthDayKey(currentDate)];
       area.innerHTML = !entry
-        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : "Importez le fichier EPUB dans l'onglet Paramètres."}</div>`
+        ? `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : (accountRole === "admin" ? "Importez le fichier EPUB dans l'onglet Paramètres." : "En attente de la brochure importée par l'administrateur.")}</div>`
         : `<div class="scripture-box" style="font-size:${fontSize}px;"><p class="scripture-verse">${escapeHtml(entry.verse)}</p><p class="scripture-body">${escapeHtml(entry.body)}</p>${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}</div>`;
 
       renderPeople();
@@ -1668,7 +1692,7 @@
       if (!(accountRole === "admin" && isAdminLoggedIn)) return;
       if (people.length <= 1) return;
       people = people.filter(p => p !== name);
-      if (activePerson === name) activePerson = myProfileName || people[0];
+      if (activePerson === name) activePerson = myProfileName || people[0] || "";
       savePeopleLocal();
       render();
       if (firebaseUrl) await fbDelete(`members/${encodeURIComponent(name)}`).catch(() => {});
@@ -1695,6 +1719,11 @@
       }
     };
     window.importEpub = async function(input) {
+      if (accountRole !== "admin") {
+        showMessage("Seul l'administrateur peut importer le fichier EPUB.");
+        input.value = "";
+        return;
+      }
       const file = input.files && input.files[0];
       if (!file) return;
       showMessage("");
