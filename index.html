@@ -30,7 +30,7 @@
 
     body {
       margin: 0;
-      padding: 16px 16px 52px;
+      padding: 16px 16px 56px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -42,6 +42,35 @@
       margin: 0 auto;
     }
 
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #eae6dc;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -51,7 +80,6 @@
       box-shadow: 0 3px 16px rgba(0, 0, 0, 0.04);
     }
 
-    /* Navigation Date */
     .date-bar {
       display: flex;
       align-items: center;
@@ -107,7 +135,6 @@
       padding: 2px 6px;
     }
 
-    /* En-têtes de section */
     .text-header {
       display: flex;
       align-items: center;
@@ -126,7 +153,6 @@
       font-weight: 700;
     }
 
-    /* Personnes */
     .people-row {
       display: flex;
       flex-wrap: wrap;
@@ -159,9 +185,7 @@
       cursor: pointer;
     }
 
-    .person-pill.active .person-btn {
-      color: #ffffff;
-    }
+    .person-pill.active .person-btn { color: #ffffff; }
 
     .person-del {
       background: none;
@@ -172,20 +196,19 @@
       cursor: pointer;
     }
 
-    .person-pill.active .person-del {
-      color: rgba(255, 255, 255, 0.85);
-    }
+    .person-pill.active .person-del { color: rgba(255, 255, 255, 0.85); }
 
     .add-person-row {
       display: flex;
       gap: 8px;
     }
 
-    .add-person-input {
+    .field-input {
       flex: 1;
+      width: 100%;
       font-family: inherit;
-      font-size: 0.95rem;
-      padding: 10px 13px;
+      font-size: 0.96rem;
+      padding: 11px 13px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--soft);
@@ -193,13 +216,13 @@
       outline: none;
     }
 
-    .add-person-input:focus {
+    .field-input:focus {
       border-color: var(--primary);
       background: #ffffff;
     }
 
     .add-person-btn {
-      padding: 10px 15px;
+      padding: 11px 15px;
       border-radius: 12px;
       border: none;
       background: var(--primary-light);
@@ -211,11 +234,7 @@
       flex-shrink: 0;
     }
 
-    /* Texte du jour */
-    .size-btns {
-      display: flex;
-      gap: 6px;
-    }
+    .size-btns { display: flex; gap: 6px; }
 
     .size-btn {
       width: 40px;
@@ -242,10 +261,7 @@
       color: var(--primary);
     }
 
-    .scripture-body {
-      margin: 0;
-      white-space: pre-line;
-    }
+    .scripture-body { margin: 0; white-space: pre-line; }
 
     .scripture-ref {
       display: inline-block;
@@ -266,24 +282,7 @@
       border-radius: 12px;
     }
 
-    /* Résumé en une phrase */
-    .summary-input {
-      width: 100%;
-      font-family: inherit;
-      font-size: 1rem;
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--soft);
-      color: var(--text);
-      outline: none;
-      margin-bottom: 10px;
-    }
-
-    .summary-input:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-    }
+    .summary-input { margin-bottom: 10px; }
 
     .summary-footer {
       display: flex;
@@ -306,10 +305,7 @@
       touch-action: manipulation;
     }
 
-    .save-btn:active {
-      transform: scale(0.97);
-      background: var(--primary-hover);
-    }
+    .save-btn:active { transform: scale(0.97); background: var(--primary-hover); }
 
     .saved-badge {
       font-size: 0.84rem;
@@ -317,9 +313,7 @@
       color: var(--muted);
     }
 
-    .saved-badge.done {
-      color: var(--primary);
-    }
+    .saved-badge.done { color: var(--primary); }
 
     .summaries-list {
       margin-top: 14px;
@@ -342,11 +336,8 @@
       color: var(--primary);
     }
 
-    .summary-item-name {
-      font-weight: 700;
-    }
+    .summary-item-name { font-weight: 700; }
 
-    /* Invitation SMS & Foyer */
     .foyer-badge {
       font-size: 0.82rem;
       font-weight: 700;
@@ -384,10 +375,7 @@
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      touch-action: manipulation;
     }
-
-    .sms-btn:active { transform: scale(0.97); }
 
     .secondary-btn {
       padding: 12px 14px;
@@ -412,20 +400,9 @@
 
     .join-banner.show { display: block; }
 
-    .join-title {
-      font-weight: 700;
-      color: var(--sms-text);
-      margin: 0 0 4px;
-      font-size: 0.98rem;
-    }
+    .join-title { font-weight: 700; color: var(--sms-text); margin: 0 0 4px; font-size: 0.98rem; }
+    .join-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--text); }
 
-    .join-sub {
-      margin: 0 0 10px;
-      font-size: 0.86rem;
-      color: var(--text);
-    }
-
-    /* Import EPUB */
     .import-row {
       display: flex;
       flex-wrap: wrap;
@@ -448,7 +425,6 @@
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .file-label input[type="file"] {
@@ -460,11 +436,7 @@
       cursor: pointer;
     }
 
-    .status-text {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .status-text { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 
     .status-text.ok {
       color: var(--primary);
@@ -484,109 +456,149 @@
       color: #8f2424;
     }
     .msg-box.show { display: block; }
+
+    .admin-lock-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Bannière d'accueil quand on ouvre un lien d'invitation SMS -->
     <div class="join-banner" id="joinBanner">
-      <p class="join-title" id="joinTitle">👋 Invitation familiale reçue</p>
-      <p class="join-sub" id="joinSub">Cet appareil est maintenant relié au foyer familial.</p>
-      <button type="button" class="secondary-btn" style="padding:7px 12px; font-size:0.82rem;" onclick="window.dismissJoinBanner()">Compris ✓</button>
+      <p class="join-title" id="joinTitle">Invitation familiale reçue</p>
+      <p class="join-sub" id="joinSub">Cet appareil est relié au code du foyer reçu par SMS.</p>
+      <button type="button" class="secondary-btn" style="padding:7px 12px; font-size:0.82rem;" onclick="window.dismissJoinBanner()">Compris</button>
     </div>
 
-    <!-- 1. Date + Flèches -->
-    <div class="card date-bar">
-      <button type="button" class="arrow-btn" title="Jour précédent" onclick="window.moveDay(-1)">◀</button>
-      <div class="date-center">
-        <div class="date-tag" id="dateTag">Aujourd'hui</div>
-        <div class="date-full" id="dateFull">Lundi 28 décembre 2026</div>
-        <button type="button" class="today-link" id="backTodayBtn" style="display:none;" onclick="window.goToday()">Revenir à aujourd'hui</button>
-      </div>
-      <button type="button" class="arrow-btn" title="Jour suivant" onclick="window.moveDay(1)">▶</button>
+    <!-- Onglets -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabMainBtn" onclick="window.switchTab('main')">Lecture</button>
+      <button type="button" class="tab-btn" id="tabSettingsBtn" onclick="window.switchTab('settings')">Paramètres</button>
     </div>
 
-    <!-- 2. Personnes -->
-    <div class="card">
-      <div class="text-header">
-        <h2 class="section-title">Personnes</h2>
-        <span class="saved-badge" id="activePersonLabel">Actif : —</span>
+    <!-- ONGLET 1 : PAGE PRINCIPALE -->
+    <div id="viewMain">
+      <div class="card date-bar">
+        <button type="button" class="arrow-btn" title="Jour précédent" onclick="window.moveDay(-1)">◀</button>
+        <div class="date-center">
+          <div class="date-tag" id="dateTag">Aujourd'hui</div>
+          <div class="date-full" id="dateFull">Lundi 28 décembre 2026</div>
+          <button type="button" class="today-link" id="backTodayBtn" style="display:none;" onclick="window.goToday()">Revenir à aujourd'hui</button>
+        </div>
+        <button type="button" class="arrow-btn" title="Jour suivant" onclick="window.moveDay(1)">▶</button>
       </div>
-      <div class="people-row" id="peopleRow"></div>
-      <div class="add-person-row">
+
+      <div class="card">
+        <div class="text-header">
+          <h2 class="section-title">Texte du jour</h2>
+          <div class="size-btns">
+            <button type="button" class="size-btn" title="Texte plus petit" onclick="window.changeFont(-1)">A−</button>
+            <button type="button" class="size-btn" title="Texte plus grand" onclick="window.changeFont(1)">A+</button>
+          </div>
+        </div>
+        <div id="scriptureArea"></div>
+      </div>
+
+      <div class="card">
+        <div class="text-header">
+          <h2 class="section-title">Résumé en une phrase</h2>
+          <span class="saved-badge" id="activePersonLabel">Actif : —</span>
+        </div>
+
+        <div class="people-row" id="mainPeopleRow"></div>
+
         <input
           type="text"
-          id="newPersonInput"
-          class="add-person-input"
-          placeholder="Ajouter un prénom..."
-          maxlength="30"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();window.addPerson();}"
+          id="summaryInput"
+          class="field-input summary-input"
+          placeholder="Écris ton résumé en une phrase..."
+          maxlength="180"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();window.saveSummary();}"
         />
-        <button type="button" class="add-person-btn" onclick="window.addPerson()">+ Ajouter</button>
+
+        <div class="summary-footer">
+          <button type="button" class="save-btn" onclick="window.saveSummary()">Enregistrer mon résumé</button>
+          <span class="saved-badge" id="savedBadge">Pas encore écrit</span>
+        </div>
+
+        <div class="summaries-list" id="summariesList"></div>
       </div>
     </div>
 
-    <!-- 3. Texte du jour -->
-    <div class="card">
-      <div class="text-header">
-        <h2 class="section-title">Texte du jour</h2>
-        <div class="size-btns">
-          <button type="button" class="size-btn" title="Texte plus petit" onclick="window.changeFont(-1)">A−</button>
-          <button type="button" class="size-btn" title="Texte plus grand" onclick="window.changeFont(1)">A+</button>
+    <!-- ONGLET 2 : PARAMÈTRES (ADMIN, INVITATION SMS, MEMBRES, EPUB) -->
+    <div id="viewSettings" style="display:none;">
+      <div class="card">
+        <div class="text-header">
+          <h2 class="section-title">Identification administrateur</h2>
+          <span class="foyer-badge" id="adminStatusBadge">Mode membre</span>
+        </div>
+        <div id="adminLoggedOutBox">
+          <p class="sms-desc">
+            Définissez ou saisissez un code PIN administrateur pour gérer les membres et envoyer les invitations.
+          </p>
+          <div class="add-person-row">
+            <input type="password" id="adminPinInput" class="field-input" placeholder="Code PIN administrateur..." maxlength="20" />
+            <button type="button" class="save-btn" onclick="window.loginAdmin()">S'identifier</button>
+          </div>
+          <p class="admin-lock-note">Premier usage : le code saisi devient le PIN administrateur de cet appareil.</p>
+        </div>
+        <div id="adminLoggedInBox" style="display:none;">
+          <p class="sms-desc">Connecté en tant qu'administrateur du foyer.</p>
+          <div class="sms-actions">
+            <button type="button" class="secondary-btn" onclick="window.logoutAdmin()">Se déconnecter</button>
+            <button type="button" class="secondary-btn" onclick="window.resetAdminPin()">Changer le PIN</button>
+          </div>
         </div>
       </div>
-      <div id="scriptureArea"></div>
-    </div>
 
-    <!-- 4. Résumés en une phrase -->
-    <div class="card">
-      <div class="text-header">
-        <h2 class="section-title">Résumé en une phrase</h2>
-        <span class="saved-badge" id="savedBadge">Pas encore écrit</span>
+      <div class="card">
+        <div class="text-header">
+          <h2 class="section-title">Inviter par SMS</h2>
+          <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
+        </div>
+        <p class="sms-desc">
+          Le SMS sert de porte d'entrée avec le code du foyer pour ouvrir l'application sur un autre appareil.
+        </p>
+        <div id="inviteLockedNotice" class="sms-desc" style="font-weight:600; color:var(--text);">
+          Identifiez-vous comme administrateur ci-dessus pour générer ou envoyer une invitation.
+        </div>
+        <div class="sms-actions" id="inviteControls" style="display:none;">
+          <a id="smsInviteLink" class="sms-btn" href="#">Envoyer l'invitation par SMS</a>
+          <button type="button" class="secondary-btn" id="copyInviteBtn" onclick="window.copyInviteLink()">Copier le lien</button>
+        </div>
       </div>
 
-      <input
-        type="text"
-        id="summaryInput"
-        class="summary-input"
-        placeholder="Écris ton résumé en une phrase..."
-        maxlength="180"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();window.saveSummary();}"
-      />
-
-      <div class="summary-footer">
-        <button type="button" class="save-btn" onclick="window.saveSummary()">✓ Enregistrer mon résumé</button>
-        <span style="font-size:0.8rem; color:var(--muted);" id="summaryTargetHint">Pour cette date</span>
+      <div class="card">
+        <div class="text-header">
+          <h2 class="section-title">Membres de la famille</h2>
+          <span class="saved-badge" id="membersCountBadge">1 membre</span>
+        </div>
+        <div class="people-row" id="settingsPeopleRow"></div>
+        <div class="add-person-row">
+          <input
+            type="text"
+            id="newPersonInput"
+            class="field-input"
+            placeholder="Ajouter un prénom..."
+            maxlength="30"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();window.addPerson();}"
+          />
+          <button type="button" class="add-person-btn" onclick="window.addPerson()">+ Ajouter</button>
+        </div>
       </div>
 
-      <div class="summaries-list" id="summariesList"></div>
-    </div>
-
-    <!-- 5. Inviter un membre de la famille par SMS (Porte d'entrée) -->
-    <div class="card">
-      <div class="text-header">
-        <h2 class="section-title">Inviter par SMS</h2>
-        <span class="foyer-badge" id="foyerCodeBadge">Foyer : —</span>
+      <div class="card">
+        <div class="import-row">
+          <label class="file-label">
+            Importer le fichier EPUB
+            <input type="file" id="epubInput" accept="*/*" onchange="window.importEpub(this)" />
+          </label>
+          <span class="status-text" id="statusText">Aucune brochure chargée</span>
+        </div>
+        <div class="msg-box" id="msgBox"></div>
       </div>
-      <p class="sms-desc">
-        Envoie un texto contenant le lien d'accès direct avec votre code de foyer pour installer et relier l'application sur un autre appareil.
-      </p>
-      <div class="sms-actions">
-        <a id="smsInviteLink" class="sms-btn" href="#">💬 Envoyer l'invitation par SMS</a>
-        <button type="button" class="secondary-btn" id="copyInviteBtn" onclick="window.copyInviteLink()">📋 Copier le lien</button>
-      </div>
-    </div>
-
-    <!-- 6. Importer le fichier EPUB -->
-    <div class="card">
-      <div class="import-row">
-        <label class="file-label">
-          📂 Importer le fichier EPUB
-          <input type="file" id="epubInput" accept="*/*" onchange="window.importEpub(this)" />
-        </label>
-        <span class="status-text" id="statusText">Aucune brochure chargée</span>
-      </div>
-      <div class="msg-box" id="msgBox"></div>
     </div>
   </div>
 
@@ -609,6 +621,7 @@
     const STORAGE_KEY_PEOPLE = "tdj_people_v1";
     const STORAGE_KEY_ACTIVE = "tdj_active_person_v1";
     const STORAGE_KEY_FOYER = "tdj_foyer_code_v1";
+    const STORAGE_KEY_ADMIN_PIN = "tdj_admin_pin_v1";
 
     let currentDate = new Date();
     let fontSize = Number(localStorage.getItem(STORAGE_KEY_FONT)) || 17;
@@ -617,13 +630,12 @@
     let activePerson = "Moi";
     let summaries = {};
     let foyerCode = "";
+    let isAdminLoggedIn = false;
 
     function generateFoyerCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "FAM-";
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
       return code;
     }
 
@@ -632,30 +644,25 @@
         const params = new URLSearchParams(window.location.search);
         const invitedFoyer = (params.get("foyer") || "").trim().toUpperCase();
         const invitedPeople = (params.get("membres") || "").trim();
+        if (!invitedFoyer) return;
 
-        if (invitedFoyer) {
-          foyerCode = invitedFoyer;
-          localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
+        foyerCode = invitedFoyer;
+        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
 
-          if (invitedPeople) {
-            const list = invitedPeople.split(",").map(s => s.trim()).filter(Boolean);
-            list.forEach(name => {
-              if (!people.includes(name)) people.push(name);
-            });
-            savePeople();
-          }
+        if (invitedPeople) {
+          invitedPeople.split(",").map(s => s.trim()).filter(Boolean).forEach(name => {
+            if (!people.includes(name)) people.push(name);
+          });
+          savePeople();
+        }
 
-          const banner = document.getElementById("joinBanner");
-          document.getElementById("joinTitle").textContent = `👋 Bienvenue dans le foyer ${foyerCode}`;
-          document.getElementById("joinSub").textContent =
-            "Ajoute ton prénom ci-dessous, importe le fichier EPUB une fois et écris ton résumé du jour.";
-          banner.classList.add("show");
+        document.getElementById("joinTitle").textContent = `Invitation reçue — Foyer ${foyerCode}`;
+        document.getElementById("joinSub").textContent =
+          "Cet appareil est relié au code du foyer. Importez le fichier EPUB une fois dans Paramètres si besoin.";
+        document.getElementById("joinBanner").classList.add("show");
 
-          // Nettoie l'URL tout en gardant le code en mémoire
-          if (window.history && window.history.replaceState) {
-            const cleanUrl = window.location.origin + window.location.pathname;
-            window.history.replaceState({}, document.title, cleanUrl);
-          }
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
         }
       } catch (e) {}
     }
@@ -678,12 +685,8 @@
       } catch (e) {}
 
       const savedFoyer = localStorage.getItem(STORAGE_KEY_FOYER);
-      if (savedFoyer) {
-        foyerCode = savedFoyer;
-      } else {
-        foyerCode = generateFoyerCode();
-        localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
-      }
+      foyerCode = savedFoyer || generateFoyerCode();
+      localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
 
       checkUrlInvitation();
 
@@ -710,33 +713,95 @@
       const baseUrl = window.location.origin + window.location.pathname;
       const params = new URLSearchParams();
       params.set("foyer", foyerCode);
-      if (people.length > 0) {
-        params.set("membres", people.join(","));
-      }
+      if (people.length > 0) params.set("membres", people.join(","));
       return `${baseUrl}?${params.toString()}`;
     }
 
     function updateSmsLink() {
       document.getElementById("foyerCodeBadge").textContent = `Foyer : ${foyerCode}`;
       const inviteUrl = buildInviteUrl();
-      const message =
-        `Bonjour ! Rejoins notre application familiale pour lire le Texte du jour ensemble (${foyerCode}) : ${inviteUrl}`;
-
+      const message = `Rejoins notre foyer ${foyerCode} pour lire le Texte du jour : ${inviteUrl}`;
       const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
-      const separator = isApple ? "&" : "?";
-      const smsHref = `sms:${separator}body=${encodeURIComponent(message)}`;
-      document.getElementById("smsInviteLink").setAttribute("href", smsHref);
+      const sep = isApple ? "&" : "?";
+      document.getElementById("smsInviteLink").setAttribute("href", `sms:${sep}body=${encodeURIComponent(message)}`);
     }
 
+    function renderAdminState() {
+      const badge = document.getElementById("adminStatusBadge");
+      const loggedOutBox = document.getElementById("adminLoggedOutBox");
+      const loggedInBox = document.getElementById("adminLoggedInBox");
+      const lockedNotice = document.getElementById("inviteLockedNotice");
+      const inviteControls = document.getElementById("inviteControls");
+
+      if (isAdminLoggedIn) {
+        badge.textContent = "Administrateur";
+        loggedOutBox.style.display = "none";
+        loggedInBox.style.display = "block";
+        lockedNotice.style.display = "none";
+        inviteControls.style.display = "flex";
+      } else {
+        badge.textContent = "Mode membre";
+        loggedOutBox.style.display = "block";
+        loggedInBox.style.display = "none";
+        lockedNotice.style.display = "block";
+        inviteControls.style.display = "none";
+      }
+      updateSmsLink();
+    }
+
+    window.switchTab = function(tab) {
+      const isMain = tab === "main";
+      document.getElementById("viewMain").style.display = isMain ? "block" : "none";
+      document.getElementById("viewSettings").style.display = isMain ? "none" : "block";
+      document.getElementById("tabMainBtn").classList.toggle("active", isMain);
+      document.getElementById("tabSettingsBtn").classList.toggle("active", !isMain);
+    };
+
+    window.loginAdmin = function() {
+      const input = document.getElementById("adminPinInput");
+      const pin = input.value.trim();
+      if (!pin) return;
+
+      const savedPin = localStorage.getItem(STORAGE_KEY_ADMIN_PIN);
+      if (!savedPin) {
+        localStorage.setItem(STORAGE_KEY_ADMIN_PIN, pin);
+        isAdminLoggedIn = true;
+        input.value = "";
+        renderAdminState();
+        return;
+      }
+
+      if (pin === savedPin) {
+        isAdminLoggedIn = true;
+        input.value = "";
+        renderAdminState();
+      } else {
+        showError("Code PIN administrateur incorrect.");
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdminLoggedIn = false;
+      renderAdminState();
+    };
+
+    window.resetAdminPin = function() {
+      if (!isAdminLoggedIn) return;
+      localStorage.removeItem(STORAGE_KEY_ADMIN_PIN);
+      isAdminLoggedIn = false;
+      renderAdminState();
+    };
+
     window.copyInviteLink = async function() {
+      if (!isAdminLoggedIn) return;
       const inviteUrl = buildInviteUrl();
       const btn = document.getElementById("copyInviteBtn");
       try {
         await navigator.clipboard.writeText(inviteUrl);
-        btn.textContent = "✓ Lien copié !";
-        setTimeout(() => { btn.textContent = "📋 Copier le lien"; }, 2200);
+        btn.textContent = "Lien copié";
+        setTimeout(() => { btn.textContent = "Copier le lien"; }, 2000);
       } catch (e) {
-        window.prompt("Copie ce lien d'invitation :", inviteUrl);
+        window.prompt("Copier ce lien d'invitation :", inviteUrl);
       }
     };
 
@@ -830,7 +895,6 @@
         } else {
           continue;
         }
-
         files.push(decoder.decode(raw));
       }
       return files;
@@ -852,7 +916,6 @@
     function parseEntries(htmlList) {
       const parser = new DOMParser();
       const map = {};
-
       for (const html of htmlList) {
         const doc = parser.parseFromString(html, "text/html");
         if (!doc || !doc.body) continue;
@@ -860,33 +923,21 @@
         const blocks = Array.from(doc.body.querySelectorAll("h1, h2, h3, h4, p, li, div"))
           .filter(el => el.tagName !== "DIV" || !el.querySelector("h1, h2, h3, h4, p, li, div"));
 
-        let key = null;
-        let verse = "";
-        let bodyParts = [];
-        let ref = "";
-
+        let key = null, verse = "", bodyParts = [], ref = "";
         const flush = () => {
-          if (key && (verse || bodyParts.length)) {
-            map[key] = { verse, body: bodyParts.join("\n\n"), ref };
-          }
+          if (key && (verse || bodyParts.length)) map[key] = { verse, body: bodyParts.join("\n\n"), ref };
         };
 
         for (const el of blocks) {
           const t = normalizeSpace(el.textContent);
           if (!t) continue;
-
           const k = matchDateHeader(t);
           if (k) {
             flush();
-            key = k;
-            verse = "";
-            bodyParts = [];
-            ref = "";
+            key = k; verse = ""; bodyParts = []; ref = "";
             continue;
           }
-
           if (!key) continue;
-
           if (!verse) {
             verse = t;
           } else {
@@ -907,20 +958,23 @@
 
     function renderPeople() {
       document.getElementById("activePersonLabel").textContent = `Actif : ${activePerson}`;
-      const row = document.getElementById("peopleRow");
-      row.innerHTML = people.map(name => {
+      document.getElementById("membersCountBadge").textContent = `${people.length} membre${people.length > 1 ? "s" : ""}`;
+
+      document.getElementById("mainPeopleRow").innerHTML = people.map(name => {
+        const safe = escapeHtml(name);
+        const active = name === activePerson ? " active" : "";
+        return `<div class="person-pill${active}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button></div>`;
+      }).join("");
+
+      document.getElementById("settingsPeopleRow").innerHTML = people.map(name => {
         const safe = escapeHtml(name);
         const active = name === activePerson ? " active" : "";
         const del = people.length > 1
           ? `<button type="button" class="person-del" title="Retirer ${safe}" onclick="window.removePerson('${safe}')">✕</button>`
           : "";
-        return `
-          <div class="person-pill${active}">
-            <button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>
-            ${del}
-          </div>
-        `;
+        return `<div class="person-pill${active}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>${del}</div>`;
       }).join("");
+
       updateSmsLink();
     }
 
@@ -928,38 +982,25 @@
       const dateKey = localKey(currentDate);
       const dayMap = summaries[dateKey] || {};
       const activeSaved = dayMap[activePerson];
-
       const input = document.getElementById("summaryInput");
       const badge = document.getElementById("savedBadge");
-      const hint = document.getElementById("summaryTargetHint");
 
       input.value = activeSaved ? activeSaved.text : "";
-      hint.textContent = `Résumé de ${activePerson}`;
-
       if (activeSaved && activeSaved.text) {
-        badge.textContent = `✓ Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
+        badge.textContent = `Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
         badge.className = "saved-badge done";
       } else {
         badge.textContent = "Pas encore écrit";
         badge.className = "saved-badge";
       }
 
-      const list = document.getElementById("summariesList");
-      list.innerHTML = people.map(name => {
+      document.getElementById("summariesList").innerHTML = people.map(name => {
         const rec = dayMap[name];
         const safe = escapeHtml(name);
         if (rec && rec.text) {
-          return `
-            <div class="summary-item filled">
-              <span class="summary-item-name">${safe} :</span> « ${escapeHtml(rec.text)} »
-            </div>
-          `;
+          return `<div class="summary-item filled"><span class="summary-item-name">${safe} :</span> « ${escapeHtml(rec.text)} »</div>`;
         }
-        return `
-          <div class="summary-item">
-            <span class="summary-item-name">${safe} :</span> <span style="color:var(--muted);">en attente</span>
-          </div>
-        `;
+        return `<div class="summary-item"><span class="summary-item-name">${safe} :</span> <span style="color:var(--muted);">en attente</span></div>`;
       }).join("");
     }
 
@@ -976,7 +1017,7 @@
       const count = Object.keys(entries).length;
       const status = document.getElementById("statusText");
       if (count > 0) {
-        status.textContent = `✓ ${count} jours prêts`;
+        status.textContent = `${count} jours prêts`;
         status.className = "status-text ok";
       } else {
         status.textContent = "Aucune brochure chargée";
@@ -986,43 +1027,23 @@
       const area = document.getElementById("scriptureArea");
       const entry = entries[monthDayKey(currentDate)];
       if (!entry) {
-        area.innerHTML = `
-          <div class="empty-state">
-            ${count > 0
-              ? "Aucun texte trouvé pour cette date dans la brochure."
-              : "Appuyez sur <strong>« 📂 Importer le fichier EPUB »</strong> ci-dessous pour charger la brochure."}
-          </div>
-        `;
+        area.innerHTML = `<div class="empty-state">${count > 0 ? "Aucun texte trouvé pour cette date." : "Importez le fichier EPUB dans l'onglet Paramètres."}</div>`;
       } else {
-        area.innerHTML = `
-          <div class="scripture-box" style="font-size:${fontSize}px;">
-            <p class="scripture-verse">${escapeHtml(entry.verse)}</p>
-            <p class="scripture-body">${escapeHtml(entry.body)}</p>
-            ${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}
-          </div>
-        `;
+        area.innerHTML = `<div class="scripture-box" style="font-size:${fontSize}px;"><p class="scripture-verse">${escapeHtml(entry.verse)}</p><p class="scripture-body">${escapeHtml(entry.body)}</p>${entry.ref ? `<span class="scripture-ref">${escapeHtml(entry.ref)}</span>` : ""}</div>`;
       }
 
       renderPeople();
       renderSummaries();
+      renderAdminState();
     }
 
-    window.moveDay = function(delta) {
-      currentDate.setDate(currentDate.getDate() + delta);
-      render();
-    };
-
-    window.goToday = function() {
-      currentDate = new Date();
-      render();
-    };
-
+    window.moveDay = function(delta) { currentDate.setDate(currentDate.getDate() + delta); render(); };
+    window.goToday = function() { currentDate = new Date(); render(); };
     window.changeFont = function(delta) {
       fontSize = Math.min(24, Math.max(14, fontSize + delta));
       localStorage.setItem(STORAGE_KEY_FONT, String(fontSize));
       render();
     };
-
     window.addPerson = function() {
       const input = document.getElementById("newPersonInput");
       const name = input.value.trim();
@@ -1033,13 +1054,7 @@
       savePeople();
       render();
     };
-
-    window.selectPerson = function(name) {
-      activePerson = name;
-      savePeople();
-      render();
-    };
-
+    window.selectPerson = function(name) { activePerson = name; savePeople(); render(); };
     window.removePerson = function(name) {
       if (people.length <= 1) return;
       people = people.filter(p => p !== name);
@@ -1047,46 +1062,32 @@
       savePeople();
       render();
     };
-
     window.saveSummary = function() {
-      const input = document.getElementById("summaryInput");
-      const text = input.value.trim();
+      const text = document.getElementById("summaryInput").value.trim();
       const dateKey = localKey(currentDate);
       if (!summaries[dateKey]) summaries[dateKey] = {};
-
       if (!text) {
         delete summaries[dateKey][activePerson];
       } else {
         const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
-        const mm = String(now.getMinutes()).padStart(2, "0");
-        summaries[dateKey][activePerson] = { text, time: `${hh}:${mm}` };
+        summaries[dateKey][activePerson] = {
+          text,
+          time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+        };
       }
-
-      try {
-        localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries));
-      } catch (e) {}
-
+      try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
       renderSummaries();
     };
-
     window.importEpub = async function(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       showError("");
-
       try {
-        const buf = await file.arrayBuffer();
-        const htmlFiles = await extractXhtmlFromEpub(buf);
+        const htmlFiles = await extractXhtmlFromEpub(await file.arrayBuffer());
         const parsed = parseEntries(htmlFiles);
-        const count = Object.keys(parsed).length;
-        if (count === 0) {
-          throw new Error("Aucune date quotidienne reconnue dans ce fichier EPUB.");
-        }
+        if (Object.keys(parsed).length === 0) throw new Error("Aucune date quotidienne reconnue dans ce fichier EPUB.");
         entries = parsed;
-        try {
-          localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY_EPUB, JSON.stringify(entries)); } catch (e) {}
         render();
       } catch (err) {
         showError(err.message || "Impossible de lire ce fichier EPUB.");
