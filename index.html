@@ -209,6 +209,7 @@
     }
 
     .field-input:focus { border-color: var(--primary); background: #ffffff; }
+    .field-input:disabled { opacity: 0.65; background: #efece4; cursor: not-allowed; }
 
     .size-btns { display: flex; gap: 6px; }
 
@@ -282,6 +283,7 @@
     }
 
     .save-btn:active { transform: scale(0.97); background: var(--primary-hover); }
+    .save-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
     .saved-badge { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
     .saved-badge.done { color: var(--primary); }
@@ -476,7 +478,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- BANNIÈRE CONFIRMATION D'ARRIVÉE (ADMIN) / INVITATION (MEMBRE) -->
     <div class="join-banner" id="joinBanner">
       <p class="join-title" id="joinTitle">Invitation familiale reçue</p>
       <p class="join-sub" id="joinSub">Cet appareil est relié au groupe familial.</p>
@@ -532,7 +533,7 @@
         />
 
         <div class="summary-footer">
-          <button type="button" class="save-btn" onclick="window.saveSummary()">Enregistrer mon résumé</button>
+          <button type="button" class="save-btn" id="saveSummaryBtn" onclick="window.saveSummary()">Enregistrer mon résumé</button>
           <span class="saved-badge" id="savedBadge">Pas encore écrit</span>
         </div>
 
@@ -559,7 +560,7 @@
             <strong id="displayFoyerCode">—</strong>
           </div>
           <div class="info-pill">
-            <span>Votre profil</span>
+            <span>Votre profil verrouillé</span>
             <strong id="displayMyName">—</strong>
           </div>
           <div class="info-pill">
@@ -711,6 +712,7 @@
     const STORAGE_KEY_SUMMARIES = "tdj_summaries_by_person_v1";
     const STORAGE_KEY_PEOPLE = "tdj_people_v1";
     const STORAGE_KEY_ACTIVE = "tdj_active_person_v1";
+    const STORAGE_KEY_MY_PROFILE = "tdj_my_profile_v1";
     const STORAGE_KEY_FOYER = "tdj_foyer_code_v1";
     const STORAGE_KEY_FAMILY_NAME = "tdj_family_name_v1";
     const STORAGE_KEY_CRYPTO_CODE = "tdj_crypto_code_v1";
@@ -723,6 +725,7 @@
     let entries = {};
     let people = ["Moi"];
     let activePerson = "Moi";
+    let myProfileName = "";
     let summaries = {};
     let foyerCode = "";
     let familyName = "";
@@ -757,7 +760,10 @@
       }
     }
 
-    // --- CHIFFREMENT AES-GCM ---
+    function canEditActivePerson() {
+      return Boolean(myProfileName) && activePerson === myProfileName;
+    }
+
     async function deriveAesKey(passphrase, saltStr) {
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey(
@@ -855,6 +861,8 @@
         people = people.filter(p => p !== "Moi");
         if (!people.includes(memberName)) people.push(memberName);
         activePerson = memberName;
+        myProfileName = memberName;
+        localStorage.setItem(STORAGE_KEY_MY_PROFILE, myProfileName);
       } else if (!people.includes(activePerson)) {
         activePerson = people[0] || "Moi";
       }
@@ -894,12 +902,21 @@
       cryptoCode = localStorage.getItem(STORAGE_KEY_CRYPTO_CODE) || "";
       accountRole = localStorage.getItem(STORAGE_KEY_ACCOUNT_ROLE) || "";
       firebaseUrl = normalizeDbUrl(localStorage.getItem(STORAGE_KEY_FB_URL) || "");
+      myProfileName = localStorage.getItem(STORAGE_KEY_MY_PROFILE) || "";
 
       checkUrlInvitation();
 
       if (!foyerCode) { foyerCode = generateFoyerCode(); localStorage.setItem(STORAGE_KEY_FOYER, foyerCode); }
       const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
-      activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
+      if (myProfileName && people.includes(myProfileName)) {
+        activePerson = myProfileName;
+      } else {
+        activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
+        if (!myProfileName && accountRole === "admin") {
+          myProfileName = activePerson;
+          localStorage.setItem(STORAGE_KEY_MY_PROFILE, myProfileName);
+        }
+      }
 
       try { summaries = JSON.parse(localStorage.getItem(STORAGE_KEY_SUMMARIES) || "{}"); } catch (e) { summaries = {}; }
     }
@@ -1002,11 +1019,13 @@
       isAdminLoggedIn = true;
       people = [name];
       activePerson = name;
+      myProfileName = name;
 
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
       localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
       localStorage.setItem(STORAGE_KEY_CRYPTO_CODE, cryptoCode);
       localStorage.setItem(STORAGE_KEY_ACCOUNT_ROLE, accountRole);
+      localStorage.setItem(STORAGE_KEY_MY_PROFILE, myProfileName);
       savePeopleLocal();
 
       document.getElementById("createAdminName").value = "";
@@ -1078,11 +1097,13 @@
       accountRole = "";
       familyName = "";
       cryptoCode = "";
+      myProfileName = "";
       isAdminLoggedIn = false;
       foyerCode = generateFoyerCode();
       localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
       localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
       localStorage.removeItem(STORAGE_KEY_CRYPTO_CODE);
+      localStorage.removeItem(STORAGE_KEY_MY_PROFILE);
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
       clearInterval(cloudTimer);
       render();
@@ -1112,7 +1133,6 @@
           localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
         }
 
-        // Confirmations d'arrivée pour l'administrateur
         pendingConfirmations = [];
         if (cloudConfirmations && typeof cloudConfirmations === "object") {
           for (const [key, val] of Object.entries(cloudConfirmations)) {
@@ -1231,7 +1251,7 @@
         document.getElementById("roleBadge").textContent = isAdmin ? "Administrateur" : "Membre";
         document.getElementById("displayFamilyName").textContent = familyName || "Groupe familial";
         document.getElementById("displayFoyerCode").textContent = foyerCode;
-        document.getElementById("displayMyName").textContent = activePerson;
+        document.getElementById("displayMyName").textContent = myProfileName || activePerson;
         document.getElementById("displayCryptoStatus").textContent = cryptoCode ? "Activé (AES-256)" : "Aucun";
       }
 
@@ -1413,7 +1433,8 @@
       }).join("");
       document.getElementById("settingsPeopleRow").innerHTML = people.map(name => {
         const safe = escapeHtml(name);
-        const del = people.length > 1 ? `<button type="button" class="person-del" onclick="window.removePerson('${safe}')">✕</button>` : "";
+        const canDel = people.length > 1 && accountRole === "admin" && isAdminLoggedIn;
+        const del = canDel ? `<button type="button" class="person-del" onclick="window.removePerson('${safe}')">✕</button>` : "";
         return `<div class="person-pill${name === activePerson ? " active" : ""}"><button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>${del}</div>`;
       }).join("");
       updateSmsLink();
@@ -1424,15 +1445,28 @@
       const dayMap = summaries[dateKey] || {};
       const activeSaved = dayMap[activePerson];
       const input = document.getElementById("summaryInput");
+      const saveBtn = document.getElementById("saveSummaryBtn");
       const badge = document.getElementById("savedBadge");
+      const editable = canEditActivePerson();
+
       if (document.activeElement !== input) input.value = activeSaved ? activeSaved.text : "";
-      if (activeSaved && activeSaved.text) {
+      input.disabled = !editable;
+      if (saveBtn) saveBtn.disabled = !editable;
+
+      if (!editable && myProfileName) {
+        input.placeholder = `Lecture seule — seul ${myProfileName} peut modifier son résumé`;
+        badge.textContent = `Lecture seule (${activePerson})`;
+        badge.className = "saved-badge";
+      } else if (activeSaved && activeSaved.text) {
+        input.placeholder = "Écris ton résumé en une phrase...";
         badge.textContent = `Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
         badge.className = "saved-badge done";
       } else {
+        input.placeholder = "Écris ton résumé en une phrase...";
         badge.textContent = "Pas encore écrit";
         badge.className = "saved-badge";
       }
+
       const extraNames = Object.keys(dayMap).filter(n => !people.includes(n));
       const allNames = [...people, ...extraNames];
       document.getElementById("summariesList").innerHTML = allNames.map(name => {
@@ -1473,29 +1507,31 @@
     window.changeFont = function(delta) { fontSize = Math.min(24, Math.max(14, fontSize + delta)); localStorage.setItem(STORAGE_KEY_FONT, String(fontSize)); render(); };
     window.selectPerson = function(name) { activePerson = name; savePeopleLocal(); render(); };
     window.removePerson = async function(name) {
+      if (!(accountRole === "admin" && isAdminLoggedIn)) return;
       if (people.length <= 1) return;
       people = people.filter(p => p !== name);
-      if (activePerson === name) activePerson = people[0];
+      if (activePerson === name) activePerson = myProfileName || people[0];
       savePeopleLocal();
       render();
       if (firebaseUrl) await fbDelete(`members/${encodeURIComponent(name)}`).catch(() => {});
     };
     window.saveSummary = async function() {
+      if (!canEditActivePerson()) return;
       const text = document.getElementById("summaryInput").value.trim();
       const dateKey = localKey(currentDate);
       if (!summaries[dateKey]) summaries[dateKey] = {};
       let record = null;
-      if (!text) delete summaries[dateKey][activePerson];
+      if (!text) delete summaries[dateKey][myProfileName];
       else {
         const now = new Date();
         record = { text, time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` };
-        summaries[dateKey][activePerson] = record;
+        summaries[dateKey][myProfileName] = record;
       }
       try { localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries)); } catch (e) {}
       renderSummaries();
       if (firebaseUrl) {
-        await syncMemberToCloud(activePerson);
-        const ok = await syncDaySummaryToCloud(dateKey, activePerson, record);
+        await syncMemberToCloud(myProfileName);
+        const ok = await syncDaySummaryToCloud(dateKey, myProfileName, record);
         if (!ok) showMessage(`Échec de l'envoi Firebase (${lastSyncError || "vérifiez les règles"}).`, false);
         else await window.pullFromCloud(false);
       }
