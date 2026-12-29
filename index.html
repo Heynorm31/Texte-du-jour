@@ -103,6 +103,91 @@
       padding: 2px 6px;
     }
 
+    /* Personnes */
+    .people-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .person-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      overflow: hidden;
+    }
+
+    .person-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .person-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .person-pill.active .person-btn {
+      color: #ffffff;
+    }
+
+    .person-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 8px 10px 8px 2px;
+      cursor: pointer;
+    }
+
+    .person-pill.active .person-del {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .add-person-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-person-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      outline: none;
+    }
+
+    .add-person-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .add-person-btn {
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .import-row {
       display: flex;
       flex-wrap: wrap;
@@ -156,6 +241,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .section-title {
@@ -221,7 +307,6 @@
       border-radius: 12px;
     }
 
-    /* Résumé en une phrase */
     .summary-input {
       width: 100%;
       font-family: inherit;
@@ -276,19 +361,29 @@
       color: var(--primary);
     }
 
-    .saved-preview {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 0.96rem;
-      display: none;
+    .summaries-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .saved-preview.show {
-      display: block;
+    .summary-item {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    .summary-item.filled {
+      background: var(--primary-light);
+      border-color: #c5dfd4;
+      color: var(--primary);
+    }
+
+    .summary-item-name {
+      font-weight: 700;
     }
 
     .msg-box {
@@ -317,7 +412,27 @@
       <button type="button" class="arrow-btn" title="Jour suivant" onclick="window.moveDay(1)">▶</button>
     </div>
 
-    <!-- 2. Texte du jour -->
+    <!-- 2. Personnes -->
+    <div class="card">
+      <div class="text-header">
+        <h2 class="section-title">Personnes</h2>
+        <span class="saved-badge" id="activePersonLabel">Actif : —</span>
+      </div>
+      <div class="people-row" id="peopleRow"></div>
+      <div class="add-person-row">
+        <input
+          type="text"
+          id="newPersonInput"
+          class="add-person-input"
+          placeholder="Ajouter un prénom..."
+          maxlength="30"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();window.addPerson();}"
+        />
+        <button type="button" class="add-person-btn" onclick="window.addPerson()">+ Ajouter</button>
+      </div>
+    </div>
+
+    <!-- 3. Texte du jour -->
     <div class="card">
       <div class="text-header">
         <h2 class="section-title">Texte du jour</h2>
@@ -329,10 +444,10 @@
       <div id="scriptureArea"></div>
     </div>
 
-    <!-- 3. Mon résumé en une phrase -->
+    <!-- 4. Résumés en une phrase -->
     <div class="card">
       <div class="text-header">
-        <h2 class="section-title">Mon résumé en une phrase</h2>
+        <h2 class="section-title">Résumé en une phrase</h2>
         <span class="saved-badge" id="savedBadge">Pas encore écrit</span>
       </div>
 
@@ -340,20 +455,20 @@
         type="text"
         id="summaryInput"
         class="summary-input"
-        placeholder="Écris ici ce que tu retiens en une phrase..."
+        placeholder="Écris ton résumé en une phrase..."
         maxlength="180"
         onkeydown="if(event.key==='Enter'){event.preventDefault();window.saveSummary();}"
       />
 
       <div class="summary-footer">
         <button type="button" class="save-btn" onclick="window.saveSummary()">✓ Enregistrer mon résumé</button>
-        <span style="font-size:0.8rem; color:var(--muted);" id="charHint">Enregistré pour cette date</span>
+        <span style="font-size:0.8rem; color:var(--muted);" id="summaryTargetHint">Pour cette date</span>
       </div>
 
-      <div class="saved-preview" id="savedPreview"></div>
+      <div class="summaries-list" id="summariesList"></div>
     </div>
 
-    <!-- 4. Importer le fichier EPUB -->
+    <!-- 5. Importer le fichier EPUB -->
     <div class="card">
       <div class="import-row">
         <label class="file-label">
@@ -381,12 +496,16 @@
 
     const STORAGE_KEY_EPUB = "tdj_epub_entries_v1";
     const STORAGE_KEY_FONT = "tdj_font_size_v1";
-    const STORAGE_KEY_SUMMARIES = "tdj_summaries_v1";
+    const STORAGE_KEY_SUMMARIES = "tdj_summaries_by_person_v1";
+    const STORAGE_KEY_PEOPLE = "tdj_people_v1";
+    const STORAGE_KEY_ACTIVE = "tdj_active_person_v1";
 
     let currentDate = new Date();
     let fontSize = Number(localStorage.getItem(STORAGE_KEY_FONT)) || 17;
     let entries = {};
-    let summaries = {};
+    let people = ["Moi"];
+    let activePerson = "Moi";
+    let summaries = {}; // { "YYYY-MM-DD": { "Nom": { text, time } } }
 
     function loadSavedData() {
       try {
@@ -395,9 +514,18 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") entries = parsed;
         }
-      } catch (e) {
-        entries = {};
-      }
+      } catch (e) { entries = {}; }
+
+      try {
+        const rawPeople = localStorage.getItem(STORAGE_KEY_PEOPLE);
+        if (rawPeople) {
+          const parsedPeople = JSON.parse(rawPeople);
+          if (Array.isArray(parsedPeople) && parsedPeople.length > 0) people = parsedPeople;
+        }
+      } catch (e) {}
+
+      const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+      activePerson = (savedActive && people.includes(savedActive)) ? savedActive : people[0];
 
       try {
         const rawSum = localStorage.getItem(STORAGE_KEY_SUMMARIES);
@@ -405,9 +533,14 @@
           const parsedSum = JSON.parse(rawSum);
           if (parsedSum && typeof parsedSum === "object") summaries = parsedSum;
         }
-      } catch (e) {
-        summaries = {};
-      }
+      } catch (e) { summaries = {}; }
+    }
+
+    function savePeople() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PEOPLE, JSON.stringify(people));
+        localStorage.setItem(STORAGE_KEY_ACTIVE, activePerson);
+      } catch (e) {}
     }
 
     function formatDateFr(d) {
@@ -429,7 +562,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function showError(msg) {
@@ -570,26 +704,61 @@
       return map;
     }
 
-    function renderSummary() {
+    function renderPeople() {
+      document.getElementById("activePersonLabel").textContent = `Actif : ${activePerson}`;
+      const row = document.getElementById("peopleRow");
+      row.innerHTML = people.map(name => {
+        const safe = escapeHtml(name);
+        const active = name === activePerson ? " active" : "";
+        const del = people.length > 1
+          ? `<button type="button" class="person-del" title="Retirer ${safe}" onclick="window.removePerson('${safe}')">✕</button>`
+          : "";
+        return `
+          <div class="person-pill${active}">
+            <button type="button" class="person-btn" onclick="window.selectPerson('${safe}')">${safe}</button>
+            ${del}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSummaries() {
       const dateKey = localKey(currentDate);
-      const saved = summaries[dateKey];
+      const dayMap = summaries[dateKey] || {};
+      const activeSaved = dayMap[activePerson];
+
       const input = document.getElementById("summaryInput");
       const badge = document.getElementById("savedBadge");
-      const preview = document.getElementById("savedPreview");
+      const hint = document.getElementById("summaryTargetHint");
 
-      input.value = saved ? saved.text : "";
+      input.value = activeSaved ? activeSaved.text : "";
+      hint.textContent = `Résumé de ${activePerson}`;
 
-      if (saved && saved.text) {
-        badge.textContent = `✓ Enregistré${saved.time ? " à " + saved.time : ""}`;
+      if (activeSaved && activeSaved.text) {
+        badge.textContent = `✓ Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
         badge.className = "saved-badge done";
-        preview.textContent = `« ${saved.text} »`;
-        preview.classList.add("show");
       } else {
         badge.textContent = "Pas encore écrit";
         badge.className = "saved-badge";
-        preview.textContent = "";
-        preview.classList.remove("show");
       }
+
+      const list = document.getElementById("summariesList");
+      list.innerHTML = people.map(name => {
+        const rec = dayMap[name];
+        const safe = escapeHtml(name);
+        if (rec && rec.text) {
+          return `
+            <div class="summary-item filled">
+              <span class="summary-item-name">${safe} :</span> « ${escapeHtml(rec.text)} »
+            </div>
+          `;
+        }
+        return `
+          <div class="summary-item">
+            <span class="summary-item-name">${safe} :</span> <span style="color:var(--muted);">en attente</span>
+          </div>
+        `;
+      }).join("");
     }
 
     function render() {
@@ -632,7 +801,8 @@
         `;
       }
 
-      renderSummary();
+      renderPeople();
+      renderSummaries();
     }
 
     window.moveDay = function(delta) {
@@ -651,25 +821,51 @@
       render();
     };
 
+    window.addPerson = function() {
+      const input = document.getElementById("newPersonInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!people.includes(name)) people.push(name);
+      activePerson = name;
+      input.value = "";
+      savePeople();
+      render();
+    };
+
+    window.selectPerson = function(name) {
+      activePerson = name;
+      savePeople();
+      render();
+    };
+
+    window.removePerson = function(name) {
+      if (people.length <= 1) return;
+      people = people.filter(p => p !== name);
+      if (activePerson === name) activePerson = people[0];
+      savePeople();
+      render();
+    };
+
     window.saveSummary = function() {
       const input = document.getElementById("summaryInput");
       const text = input.value.trim();
       const dateKey = localKey(currentDate);
+      if (!summaries[dateKey]) summaries[dateKey] = {};
 
       if (!text) {
-        delete summaries[dateKey];
+        delete summaries[dateKey][activePerson];
       } else {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
-        summaries[dateKey] = { text, time: `${hh}:${mm}` };
+        summaries[dateKey][activePerson] = { text, time: `${hh}:${mm}` };
       }
 
       try {
         localStorage.setItem(STORAGE_KEY_SUMMARIES, JSON.stringify(summaries));
       } catch (e) {}
 
-      renderSummary();
+      renderSummaries();
     };
 
     window.importEpub = async function(input) {
