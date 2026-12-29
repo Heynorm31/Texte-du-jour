@@ -82,6 +82,37 @@
       box-shadow: 0 3px 16px rgba(0, 0, 0, 0.04);
     }
 
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .menu-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
     .date-bar {
       display: flex;
       align-items: center;
@@ -545,6 +576,25 @@
     <div id="viewSettings" style="display:none;">
       <div class="msg-box" id="msgBox" style="margin-bottom:14px;"></div>
 
+      <div class="menu-grid" id="settingsMenuGrid">
+        <button type="button" class="menu-btn" id="menuCreateBtn" onclick="window.toggleSettingsPanel('create')">
+          <span>Créer un groupe</span>
+          <span id="menuCreateArrow">▾</span>
+        </button>
+        <button type="button" class="menu-btn" id="menuJoinBtn" onclick="window.toggleSettingsPanel('join')">
+          <span>Joindre un groupe</span>
+          <span id="menuJoinArrow">▾</span>
+        </button>
+        <button type="button" class="menu-btn" id="menuMembersBtn" onclick="window.toggleSettingsPanel('members')">
+          <span>Liste des membres</span>
+          <span id="menuMembersArrow">▾</span>
+        </button>
+        <button type="button" class="menu-btn" id="menuEpubBtn" onclick="window.toggleSettingsPanel('epub')">
+          <span>Importer un fichier EPUB</span>
+          <span id="menuEpubArrow">▾</span>
+        </button>
+      </div>
+
       <div class="card" id="activeFamilyCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Groupe familial actif</h2>
@@ -574,7 +624,7 @@
         </div>
       </div>
 
-      <div class="card" id="createAdminCard">
+      <div class="card" id="createAdminCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Créer un compte administrateur</h2>
           <span class="foyer-badge">Nouveau groupe</span>
@@ -598,7 +648,7 @@
         </div>
       </div>
 
-      <div class="card" id="joinFamilyCard">
+      <div class="card" id="joinFamilyCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Joindre une famille déjà existante</h2>
           <span class="foyer-badge">Membre</span>
@@ -674,7 +724,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="membersCard" style="display:none;">
         <div class="text-header">
           <h2 class="section-title">Membres du groupe</h2>
           <span class="saved-badge" id="membersCountBadge">1 membre</span>
@@ -682,7 +732,7 @@
         <div class="people-row" id="settingsPeopleRow"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="epubCard" style="display:none;">
         <div class="import-row">
           <label class="file-label">
             Importer le fichier EPUB
@@ -737,6 +787,7 @@
     let isAdminLoggedIn = false;
     let cloudTimer = null;
     let lastSyncError = "";
+    let openSettingsPanel = "";
 
     function generateFoyerCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -763,6 +814,11 @@
     function canEditActivePerson() {
       return Boolean(myProfileName) && activePerson === myProfileName;
     }
+
+    window.toggleSettingsPanel = function(panel) {
+      openSettingsPanel = openSettingsPanel === panel ? "" : panel;
+      renderSettingsAccountUI();
+    };
 
     async function deriveAesKey(passphrase, saltStr) {
       const enc = new TextEncoder();
@@ -1020,6 +1076,7 @@
       people = [name];
       activePerson = name;
       myProfileName = name;
+      openSettingsPanel = "members";
 
       localStorage.setItem(STORAGE_KEY_FOYER, foyerCode);
       localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
@@ -1055,6 +1112,7 @@
       if (!invite) { showMessage("Lien d'invitation invalide."); return; }
 
       applyInvitationData(invite, memberName);
+      openSettingsPanel = "";
 
       document.getElementById("joinMemberName").value = "";
       document.getElementById("joinInviteLinkInput").value = "";
@@ -1094,18 +1152,29 @@
 
     window.leaveOrResetFamily = async function() {
       const isAdmin = accountRole === "admin";
+      const leavingName = myProfileName || activePerson;
       const confirmMsg = isAdmin
         ? "Supprimer ce groupe familial, ses membres et ses résumés sur cet appareil (et sur Firebase si connecté) ?"
-        : "Quitter ce groupe familial et effacer les membres enregistrés sur cet appareil ?";
+        : "Quitter ce groupe familial et supprimer votre compte / membre pour tout le groupe ?";
 
       if (!window.confirm(confirmMsg)) return;
 
-      if (isAdmin && firebaseUrl && foyerCode) {
-        try {
-          await fetch(`${firebaseUrl}/foyers/${encodeURIComponent(foyerCode)}.json`, {
-            method: "DELETE"
-          });
-        } catch (e) {}
+      if (firebaseUrl && foyerCode) {
+        if (isAdmin) {
+          try { await fbDelete(""); } catch (e) {}
+        } else if (leavingName) {
+          try { await fbDelete(`members/${encodeURIComponent(leavingName)}`); } catch (e) {}
+          try {
+            const confirmations = await fbGet("joinConfirmations");
+            if (confirmations && typeof confirmations === "object") {
+              for (const [k, v] of Object.entries(confirmations)) {
+                if (v && v.name === leavingName) {
+                  await fbDelete(`joinConfirmations/${encodeURIComponent(k)}`).catch(() => {});
+                }
+              }
+            }
+          } catch (e) {}
+        }
       }
 
       accountRole = "";
@@ -1113,6 +1182,7 @@
       cryptoCode = "";
       myProfileName = "";
       isAdminLoggedIn = false;
+      openSettingsPanel = "";
       people = ["Moi"];
       activePerson = "Moi";
       summaries = {};
@@ -1132,7 +1202,7 @@
 
       clearInterval(cloudTimer);
       render();
-      showMessage("Groupe, membres et résumés supprimés.", true);
+      showMessage(isAdmin ? "Groupe, membres et résumés supprimés." : "Compte quitté et retiré du groupe.", true);
     };
 
     window.pullFromCloud = async function(showFeedback = false) {
@@ -1153,29 +1223,75 @@
 
         if (lastSyncError) throw new Error(lastSyncError);
 
+        // Si le groupe n'existe plus sur Firebase (supprimé par l'admin)
+        if (cloudFamilyName === null && cloudMembers === null && cloudSummaries === null && accountRole === "member") {
+          accountRole = "";
+          familyName = "";
+          cryptoCode = "";
+          myProfileName = "";
+          people = ["Moi"];
+          activePerson = "Moi";
+          summaries = {};
+          localStorage.removeItem(STORAGE_KEY_ACCOUNT_ROLE);
+          localStorage.removeItem(STORAGE_KEY_FAMILY_NAME);
+          localStorage.removeItem(STORAGE_KEY_CRYPTO_CODE);
+          localStorage.removeItem(STORAGE_KEY_MY_PROFILE);
+          localStorage.removeItem(STORAGE_KEY_PEOPLE);
+          localStorage.removeItem(STORAGE_KEY_ACTIVE);
+          localStorage.removeItem(STORAGE_KEY_SUMMARIES);
+          clearInterval(cloudTimer);
+          badge.textContent = "Local seulement";
+          badge.className = "foyer-badge";
+          render();
+          showMessage("Le groupe familial a été supprimé par l'administrateur.", false);
+          return;
+        }
+
         if (typeof cloudFamilyName === "string" && cloudFamilyName.trim() && cloudFamilyName !== familyName) {
           familyName = cloudFamilyName.trim();
           localStorage.setItem(STORAGE_KEY_FAMILY_NAME, familyName);
+        }
+
+        let changed = false;
+
+        // Synchroniser la liste des membres avec Firebase (suppression automatique des membres partis)
+        const remoteNames = [];
+        if (Array.isArray(cloudMembers)) {
+          cloudMembers.forEach(n => { if (n) remoteNames.push(String(n).trim()); });
+        } else if (cloudMembers && typeof cloudMembers === "object") {
+          for (const [key, val] of Object.entries(cloudMembers)) {
+            const memberName = (val && val.name) ? String(val.name).trim() : String(key).trim();
+            if (memberName) remoteNames.push(memberName);
+          }
+        }
+
+        if (remoteNames.length > 0) {
+          const filtered = people.filter(p => remoteNames.includes(p) || p === myProfileName);
+          if (filtered.length !== people.length) {
+            people = filtered.length > 0 ? filtered : [myProfileName || "Moi"];
+            changed = true;
+          }
+          remoteNames.forEach(n => {
+            if (!people.includes(n)) {
+              people.push(n);
+              changed = true;
+            }
+          });
+          if (!people.includes(activePerson)) {
+            activePerson = myProfileName && people.includes(myProfileName) ? myProfileName : people[0];
+            changed = true;
+          }
         }
 
         pendingConfirmations = [];
         if (cloudConfirmations && typeof cloudConfirmations === "object") {
           for (const [key, val] of Object.entries(cloudConfirmations)) {
             if (!val || !val.name) continue;
-            if (!people.includes(val.name)) people.push(val.name);
+            if (remoteNames.length > 0 && !remoteNames.includes(val.name)) continue;
+            if (!people.includes(val.name)) { people.push(val.name); changed = true; }
             if (!seenJoins[key]) {
               pendingConfirmations.push({ id: key, name: val.name, at: val.confirmedAt || "" });
             }
-          }
-        }
-
-        let changed = false;
-        if (Array.isArray(cloudMembers)) {
-          cloudMembers.forEach(n => { if (n && !people.includes(n)) { people.push(n); changed = true; } });
-        } else if (cloudMembers && typeof cloudMembers === "object") {
-          for (const [key, val] of Object.entries(cloudMembers)) {
-            const memberName = (val && val.name) ? String(val.name).trim() : String(key).trim();
-            if (memberName && !people.includes(memberName)) { people.push(memberName); changed = true; }
           }
         }
 
@@ -1185,6 +1301,7 @@
             if (!summaries[dateKey]) summaries[dateKey] = {};
             for (const [person, rec] of Object.entries(dayMap)) {
               if (!rec || typeof rec !== "object") continue;
+              if (remoteNames.length > 0 && !remoteNames.includes(person)) continue;
               if (!people.includes(person)) { people.push(person); changed = true; }
               const decryptedText = await decryptText(rec.text);
               const prev = summaries[dateKey][person];
@@ -1265,9 +1382,25 @@
       const hasAccount = accountRole === "admin" || accountRole === "member";
       const isAdmin = accountRole === "admin";
 
+      document.getElementById("menuCreateBtn").style.display = hasAccount ? "none" : "flex";
+      document.getElementById("menuJoinBtn").style.display = hasAccount ? "none" : "flex";
+
+      document.getElementById("menuCreateBtn").classList.toggle("active", openSettingsPanel === "create");
+      document.getElementById("menuJoinBtn").classList.toggle("active", openSettingsPanel === "join");
+      document.getElementById("menuMembersBtn").classList.toggle("active", openSettingsPanel === "members");
+      document.getElementById("menuEpubBtn").classList.toggle("active", openSettingsPanel === "epub");
+
+      document.getElementById("menuCreateArrow").textContent = openSettingsPanel === "create" ? "▴" : "▾";
+      document.getElementById("menuJoinArrow").textContent = openSettingsPanel === "join" ? "▴" : "▾";
+      document.getElementById("menuMembersArrow").textContent = openSettingsPanel === "members" ? "▴" : "▾";
+      document.getElementById("menuEpubArrow").textContent = openSettingsPanel === "epub" ? "▴" : "▾";
+
       document.getElementById("activeFamilyCard").style.display = hasAccount ? "block" : "none";
-      document.getElementById("createAdminCard").style.display = hasAccount ? "none" : "block";
-      document.getElementById("joinFamilyCard").style.display = hasAccount ? "none" : "block";
+      document.getElementById("createAdminCard").style.display = (!hasAccount && openSettingsPanel === "create") ? "block" : "none";
+      document.getElementById("joinFamilyCard").style.display = (!hasAccount && openSettingsPanel === "join") ? "block" : "none";
+      document.getElementById("membersCard").style.display = openSettingsPanel === "members" ? "block" : "none";
+      document.getElementById("epubCard").style.display = openSettingsPanel === "epub" ? "block" : "none";
+
       document.getElementById("adminAuthCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("firebaseCard").style.display = isAdmin ? "block" : "none";
       document.getElementById("inviteCard").style.display = isAdmin ? "block" : "none";
