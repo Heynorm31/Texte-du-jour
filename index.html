@@ -180,7 +180,7 @@
 
     .add-person-row { display: flex; gap: 8px; }
 
-    .field-input, .field-textarea {
+    .field-input {
       flex: 1;
       width: 100%;
       font-family: inherit;
@@ -193,22 +193,7 @@
       outline: none;
     }
 
-    .field-textarea { min-height: 82px; resize: vertical; font-size: 0.86rem; }
-
-    .field-input:focus, .field-textarea:focus { border-color: var(--primary); background: #ffffff; }
-
-    .add-person-btn {
-      padding: 11px 15px;
-      border-radius: 12px;
-      border: none;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .field-input:focus { border-color: var(--primary); background: #ffffff; }
 
     .size-btns { display: flex; gap: 6px; }
 
@@ -499,7 +484,7 @@
         </div>
         <div id="adminLoggedOutBox">
           <p class="sms-desc">
-            Saisissez votre code PIN administrateur pour gérer les membres, la synchro et les invitations.
+            Saisissez votre code PIN administrateur pour gérer la synchronisation et les invitations.
           </p>
           <div class="add-person-row">
             <input type="password" id="adminPinInput" class="field-input" placeholder="Code PIN administrateur..." maxlength="20" />
@@ -555,21 +540,10 @@
 
       <div class="card">
         <div class="text-header">
-          <h2 class="section-title">Membres de la famille</h2>
+          <h2 class="section-title">Membres du foyer</h2>
           <span class="saved-badge" id="membersCountBadge">1 membre</span>
         </div>
         <div class="people-row" id="settingsPeopleRow"></div>
-        <div class="add-person-row">
-          <input
-            type="text"
-            id="newPersonInput"
-            class="field-input"
-            placeholder="Ajouter un prénom..."
-            maxlength="30"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();window.addPerson();}"
-          />
-          <button type="button" class="add-person-btn" onclick="window.addPerson()">+ Ajouter</button>
-        </div>
       </div>
 
       <div class="card">
@@ -760,7 +734,6 @@
       try {
         const res = await fetch(cloudEndpoint("state"));
         if (!res.ok) {
-          // Lecture séparée si /state n'existe pas encore
           const [mRes, sRes] = await Promise.all([
             fetch(cloudEndpoint("members")),
             fetch(cloudEndpoint("summaries"))
@@ -849,9 +822,7 @@
       const syncControls = document.getElementById("syncControls");
       const urlInput = document.getElementById("firebaseUrlInput");
 
-      if (urlInput && document.activeElement !== urlInput) {
-        urlInput.value = firebaseUrl;
-      }
+      if (urlInput && document.activeElement !== urlInput) urlInput.value = firebaseUrl;
 
       if (isAdminLoggedIn) {
         badge.textContent = "Administrateur";
@@ -1098,9 +1069,7 @@
       const input = document.getElementById("summaryInput");
       const badge = document.getElementById("savedBadge");
 
-      if (document.activeElement !== input) {
-        input.value = activeSaved ? activeSaved.text : "";
-      }
+      if (document.activeElement !== input) input.value = activeSaved ? activeSaved.text : "";
 
       if (activeSaved && activeSaved.text) {
         badge.textContent = `Enregistré${activeSaved.time ? " à " + activeSaved.time : ""}`;
@@ -1157,17 +1126,6 @@
       fontSize = Math.min(24, Math.max(14, fontSize + delta));
       localStorage.setItem(STORAGE_KEY_FONT, String(fontSize));
       render();
-    };
-    window.addPerson = async function() {
-      const input = document.getElementById("newPersonInput");
-      const name = input.value.trim();
-      if (!name) return;
-      if (!people.includes(name)) people.push(name);
-      activePerson = name;
-      input.value = "";
-      savePeopleLocal();
-      render();
-      await syncMembersToCloud();
     };
     window.selectPerson = function(name) { activePerson = name; savePeopleLocal(); render(); };
     window.removePerson = async function(name) {
